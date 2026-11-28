@@ -422,6 +422,30 @@ mod tests {
     use super::*;
     use ark_relations::r1cs::ConstraintSystem;
 
+    fn satisfies(circuit: SubsetCircuit) -> bool {
+        let cs = ConstraintSystem::<Fr>::new_ref();
+        circuit.generate_constraints(cs.clone()).unwrap();
+        cs.is_satisfied().unwrap()
+    }
+
+    fn slot(registry: &Registry, ciphertexts: &[Integer], index: u32) -> Slot {
+        Slot {
+            active: true,
+            index,
+            ciphertext: ciphertexts[index as usize].clone(),
+            path: registry.path(index as usize),
+        }
+    }
+
+    fn unused_slot(depth: usize) -> Slot {
+        Slot {
+            active: false,
+            index: 0,
+            ciphertext: Integer::from(1),
+            path: vec![Fr::zero(); depth],
+        }
+    }
+
     #[test]
     fn subset_circuit_checks_product_and_membership() {
         let ciphertexts = vec![Integer::from(3), Integer::from(5)];
@@ -537,5 +561,157 @@ mod tests {
         let cs = ConstraintSystem::<Fr>::new_ref();
         forged.generate_constraints(cs.clone()).unwrap();
         assert!(!cs.is_satisfied().unwrap());
+    }
+
+    #[test]
+    fn empty_and_full_capacity_subsets() {
+        let ciphertexts = vec![Integer::from(3), Integer::from(5), Integer::from(7)];
+        let registry = Registry::new(&ciphertexts);
+        let config = CircuitConfig {
+            modulus_squared: Integer::from(121),
+            num_clients: 3,
+            threshold: 1,
+            max_dropouts: 2,
+        };
+        let empty = SubsetCircuit {
+            config: config.clone(),
+            root: registry.root(),
+            aggregate: Integer::from(1),
+            slots: vec![unused_slot(2), unused_slot(2)],
+        };
+        assert!(satisfies(empty));
+        let full = SubsetCircuit {
+            config,
+            root: registry.root(),
+            aggregate: Integer::from(21),
+            slots: vec![
+                slot(&registry, &ciphertexts, 0),
+                slot(&registry, &ciphertexts, 2),
+            ],
+        };
+        assert!(satisfies(full));
+    }
+
+    #[test]
+    fn rejects_invalid_membership_and_unused_slots() {
+        let ciphertexts = vec![Integer::from(3), Integer::from(5), Integer::from(7)];
+        let registry = Registry::new(&ciphertexts);
+        let config = CircuitConfig {
+            modulus_squared: Integer::from(121),
+            num_clients: 3,
+            threshold: 1,
+            max_dropouts: 2,
+        };
+        let valid = SubsetCircuit {
+            config,
+            root: registry.root(),
+            aggregate: Integer::from(3),
+            slots: vec![slot(&registry, &ciphertexts, 0), unused_slot(2)],
+        };
+        assert!(satisfies(valid.clone()));
+
+        let mut wrong_root = valid.clone();
+        wrong_root.root += Fr::one();
+        assert!(!satisfies(wrong_root));
+
+        let mut wrong_path = valid.clone();
+        wrong_path.slots[0].path[0] += Fr::one();
+        assert!(!satisfies(wrong_path));
+
+        let mut out_of_range = valid.clone();
+        out_of_range.slots[0].index = 3;
+        assert!(!satisfies(out_of_range));
+
+        let mut inactive_nonidentity = valid.clone();
+        inactive_nonidentity.slots[1].ciphertext = Integer::from(5);
+        assert!(!satisfies(inactive_nonidentity));
+
+        let mut nonprefix = valid.clone();
+        nonprefix.slots.swap(0, 1);
+        assert!(!satisfies(nonprefix));
+
+        let mut wrong_aggregate = valid;
+        wrong_aggregate.aggregate += 1;
+        assert!(!satisfies(wrong_aggregate));
+    }
+
+    #[test]
+    fn rejects_more_clients_than_participation_policy() {
+        let ciphertexts = vec![Integer::from(3), Integer::from(5), Integer::from(7)];
+        let registry = Registry::new(&ciphertexts);
+        let circuit = SubsetCircuit {
+            config: CircuitConfig {
+                modulus_squared: Integer::from(121),
+                num_clients: 3,
+                threshold: 2,
+                max_dropouts: 2,
+            },
+            root: registry.root(),
+            aggregate: Integer::from(15),
+            slots: vec![
+                slot(&registry, &ciphertexts, 0),
+                slot(&registry, &ciphertexts, 1),
+            ],
+        };
+        assert!(!satisfies(circuit));
+    }
+
+    #[test]
+    fn large_limb_carries_and_modular_wrap() {
+        let modulus = (Integer::from(1) << 4095) + 123;
+        let cross_limb: Integer = (Integer::from(1) << 64) + (Integer::from(1) << 32) - 1;
+        let cases = [
+            (cross_limb.clone(), cross_limb),
+            (Integer::from(&modulus - 2), Integer::from(&modulus - 3)),
+        ];
+        for (a, b) in cases {
+            let ciphertexts = vec![a.clone(), b.clone()];
+            let registry = Registry::new(&ciphertexts);
+            let aggregate = Integer::from(a * b).modulo(&modulus);
+            let valid = SubsetCircuit {
+                config: CircuitConfig {
+                    modulus_squared: modulus.clone(),
+                    num_clients: 2,
+                    threshold: 0,
+                    max_dropouts: 2,
+                },
+                root: registry.root(),
+                aggregate,
+                slots: vec![
+                    slot(&registry, &ciphertexts, 0),
+                    slot(&registry, &ciphertexts, 1),
+                ],
+            };
+            assert!(satisfies(valid.clone()));
+            let mut wrong_remainder = valid;
+            wrong_remainder.aggregate += 1;
+            assert!(!satisfies(wrong_remainder));
+        }
+    }
+
+    #[test]
+    fn public_input_count_is_independent_of_capacity_and_selection() {
+        for capacity in 0..=2 {
+            let config = CircuitConfig {
+                modulus_squared: Integer::from(121),
+                num_clients: 3,
+                threshold: 1,
+                max_dropouts: capacity,
+            };
+            let cs = ConstraintSystem::<Fr>::new_ref();
+            SubsetCircuit::blank(config)
+                .generate_constraints(cs.clone())
+                .unwrap();
+            assert!(cs.is_satisfied().unwrap());
+            // Arkworks includes its implicit constant one as an instance variable.
+            assert_eq!(
+                cs.num_instance_variables(),
+                1 + 2 + CIPHERTEXT_LIMBS / HASH_CHUNK_LIMBS
+            );
+            assert_eq!(
+                public_inputs(Fr::zero(), capacity, &Integer::from(1)).len(),
+                2 + CIPHERTEXT_LIMBS / HASH_CHUNK_LIMBS
+            );
+        }
     }
 }

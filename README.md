@@ -54,6 +54,14 @@ cargo test
 
 ### Micro-benchmarks
 
+To benchmark the Paillier/Groth16 dropout path locally, run:
+
+```bash
+cargo run --release --bin dropout-bench -- --clients 3 --capacity 2 --dropouts 0,1,2
+```
+
+The benchmark reports one-time light-server key/SNARK setup, registration encryption and registry commitment, heavy-server registry preparation, and per-round heavy proving versus light proof verification plus Paillier decryption. Use `--prove-iterations` and `--verify-iterations` to control repetitions; `--help` lists all options. The circuit capacity fixes the minimum participation threshold at `clients - capacity`. Setup and proof generation can take substantial time as capacity grows. These measurements exclude networking, database access, and Heli's measurement aggregation.
+
 To reproduce Figures 4 and 5 of the Heli paper, install `cargo-criterion` via:
 ```bash
 cargo install cargo-criterion

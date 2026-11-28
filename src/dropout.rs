@@ -328,3 +328,91 @@ impl DropoutProverKey {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ciphertext_from_integer(value: &Integer) -> Result<paillier::Ciphertext> {
+        let bytes = value.to_digits::<u8>(Order::Lsf);
+        Ok(bincode::deserialize(&bincode::serialize(&bytes)?)?)
+    }
+
+    #[test]
+    fn direct_keys_prove_and_recover_authorized_sums() -> Result<()> {
+        let mut verifier = DropoutVerifierKey::generate(3, 1, 2, &mut OsRng)?;
+        let keys = [-Scalar::ONE, -Scalar::ONE, Scalar::from(7u64)];
+        let clients = keys
+            .iter()
+            .enumerate()
+            .map(|(i, key)| (i as u32, *key))
+            .collect::<Vec<_>>();
+        let records = verifier.key_records(&clients);
+        for (record, key) in records.iter().zip(keys) {
+            assert_eq!(
+                verifier.paillier.decrypt(record.ciphertext())?,
+                scalar_to_integer(&key)
+            );
+        }
+        let root = registry_root_from_leaves(
+            records
+                .iter()
+                .enumerate()
+                .map(|(i, record)| record.leaf_hash(i as u32))
+                .collect(),
+        );
+        verifier.set_registry_root(root)?;
+        let prover = DropoutProverKey::new(
+            verifier.paillier_public_key().clone(),
+            records.clone(),
+            verifier.proving_key().to_vec(),
+            1,
+            2,
+        )?;
+        verifier.discard_proving_key();
+
+        for (ids, expected) in [
+            (vec![], Scalar::ZERO),
+            (vec![0], keys[0]),
+            (vec![0, 1], keys[0] + keys[1]),
+        ] {
+            let proof = prover.prove(&ids)?;
+            assert_eq!(
+                verifier.verify(&proof)?,
+                DropoutKeySum {
+                    key_sum: expected,
+                    count: ids.len(),
+                }
+            );
+
+            if ids == [0, 1] {
+                let mut wrong_ciphertext = proof.clone();
+                wrong_ciphertext.key_sum = records[2].ciphertext().clone();
+                assert!(verifier.verify(&wrong_ciphertext).is_err());
+
+                let mut wrong_count = proof.clone();
+                wrong_count.count = 1;
+                assert!(verifier.verify(&wrong_count).is_err());
+
+                let mut wrong_root = verifier.clone();
+                wrong_root.set_registry_root(root + Fr::from(1u64))?;
+                assert!(wrong_root.verify(&proof).is_err());
+
+                let mut out_of_range = proof.clone();
+                out_of_range.key_sum =
+                    ciphertext_from_integer(verifier.paillier_public_key().modulus_squared())?;
+                assert!(verifier.verify(&out_of_range).is_err());
+
+                let mut zero_ciphertext = proof.clone();
+                zero_ciphertext.key_sum = ciphertext_from_integer(&Integer::from(0))?;
+                assert!(verifier.verify(&zero_ciphertext).is_err());
+            }
+        }
+
+        assert!(prover.prove(&[0, 0]).is_err());
+        assert!(prover.prove(&[3]).is_err());
+        assert!(prover.prove(&[0, 1, 2]).is_err());
+        assert!(DropoutVerifierKey::generate(3, 2, 2, &mut OsRng).is_err());
+        Ok(())
+    }
+}
