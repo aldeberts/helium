@@ -93,6 +93,9 @@ pub enum Message {
     /// encrypts the client keys in the batches that follow.
     DropoutSetup {
         paillier_key: paillier::PublicKey,
+        proving_key: Vec<u8>,
+        threshold: usize,
+        max_dropouts: usize,
     },
     ClientKeysBatch {
         keys: Vec<(u32, G, KeyRecord)>, // (idx, key_comm, key_record)

@@ -11,6 +11,10 @@ pub struct ExperimentConfig {
     /// Minimum number of clients required for aggregation
     pub threshold: usize,
 
+    /// Maximum dropout count supported by the Groth16 circuit.
+    #[serde(default)]
+    pub max_dropouts: Option<usize>,
+
     /// Number of clients to randomly exclude from report submission
     pub dropouts: usize,
 

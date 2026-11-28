@@ -59,6 +59,7 @@ async fn main() -> Result<()> {
         &config.aggregator_addr,
         config.num_clients,
         config.threshold,
+        config.max_dropouts.unwrap_or(config.dropouts),
         hpke_keys,
         db,
     );

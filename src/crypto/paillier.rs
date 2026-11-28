@@ -63,6 +63,10 @@ impl PublicKey {
         &self.n
     }
 
+    pub fn modulus_squared(&self) -> &Integer {
+        &self.n_squared
+    }
+
     /// A uniformly random plaintext that is invertible modulo `N`.
     pub fn random_unit<R: RngCore + CryptoRng>(&self, rng: &mut R) -> Integer {
         loop {
@@ -243,6 +247,12 @@ pub(crate) mod integer_serde {
     }
 }
 
+impl Ciphertext {
+    pub fn as_integer(&self) -> &Integer {
+        &self.0
+    }
+}
+
 impl Serialize for Ciphertext {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         integer_serde::serialize(&self.0, serializer)
@@ -297,19 +307,6 @@ impl PublicKey {
     /// An encryption of `plaintext` with no randomness, as anyone can produce.
     pub(crate) fn encrypt_public(&self, plaintext: &Integer) -> Ciphertext {
         Ciphertext((Integer::from(plaintext * &self.n) + 1) % &self.n_squared)
-    }
-
-    /// Homomorphically multiplies the plaintext of `ciphertext` by `scalar`.
-    pub(crate) fn scale(&self, ciphertext: &Ciphertext, scalar: &Integer) -> Ciphertext {
-        let power = ciphertext.0.clone().pow_mod(scalar, &self.n_squared);
-        Ciphertext(power.expect("ciphertext is a unit"))
-    }
-}
-
-#[cfg(test)]
-impl Ciphertext {
-    pub(crate) fn from_integer(value: Integer) -> Self {
-        Self(value)
     }
 }
 

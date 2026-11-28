@@ -6,10 +6,11 @@ use crate::{
         hpke::*,
         prf::{KHPRF, ScalarPRF},
     },
-    dropout::{DropoutVerifierKey, KeyRecord},
+    dropout::{DropoutVerifierKey, KeyRecord, registry_root_from_leaves},
     proofs::Proof,
     system::messages::{Message, *},
 };
+use ark_bls12_381::Fr;
 use rayon::prelude::*;
 
 use anyhow::{Result, anyhow};
@@ -52,12 +53,12 @@ pub(crate) struct DecryptorState {
     db: Db,
     keygen_prf: RwLock<ScalarPRF>,
     /// Key under which registering clients' keys are encrypted for the
-    /// aggregator. A simulated setup replaces it with a fixed key.
+    /// aggregator, including simulated registration.
     setup_dropout_key: Arc<DropoutVerifierKey>,
     next_client_index: AtomicUsize,
     ek_send: mpsc::UnboundedSender<ClientKey>,
     setup_send: mpsc::UnboundedSender<SetupToAggregator>,
-    sk_recv: Mutex<Option<oneshot::Receiver<Scalar>>>,
+    sk_recv: Mutex<Option<oneshot::Receiver<(Scalar, Fr)>>>,
     setup_start: OnceCell<Instant>,
 }
 
@@ -68,7 +69,6 @@ enum ClientKey {
 
 pub(crate) enum SetupToAggregator {
     ClientKeysBatch(Vec<(u32, G, KeyRecord)>),
-    Simulate,
 }
 
 impl Decryptor {
@@ -77,6 +77,7 @@ impl Decryptor {
         aggregator_addr: &str,
         num_clients: usize,
         threshold: usize,
+        max_dropouts: usize,
         hpke_keypair: ServerKeys,
         db: Db,
     ) -> Self {
@@ -102,7 +103,8 @@ impl Decryptor {
             OsRng.fill_bytes(&mut key);
             (
                 ScalarPRF::new(&key),
-                DropoutVerifierKey::generate(num_clients, &mut OsRng),
+                DropoutVerifierKey::generate(num_clients, threshold, max_dropouts, &mut OsRng)
+                    .expect("valid dropout circuit configuration"),
             )
         };
 
@@ -155,20 +157,19 @@ impl Decryptor {
     async fn key_aggregation_task(
         state: Arc<DecryptorState>,
         ek_recv: &mut mpsc::UnboundedReceiver<ClientKey>,
-        sk_send: oneshot::Sender<Scalar>,
+        sk_send: oneshot::Sender<(Scalar, Fr)>,
         num_clients: usize,
     ) -> Result<()> {
         let Some(first) = ek_recv.recv().await else {
             return Err(anyhow!("Channel closed before receiving any key"));
         };
 
-        let prf_key = match first {
+        let (prf_key, root) = match first {
             ClientKey::Simulate => {
-                let keys = Self::compute_simulated_keys(num_clients).await?;
+                let (keys, root) = Self::compute_simulated_keys(&state, num_clients).await?;
                 let prf_key = keys.secret_key.prf_key;
                 Self::finish_setup(&state, keys)?;
-                state.setup_send.send(SetupToAggregator::Simulate).ok();
-                prf_key
+                (prf_key, root)
             }
             ClientKey::Key(idx, ek) => {
                 Self::aggregate_real_keys(&state, ek_recv, idx, ek, num_clients).await?
@@ -176,30 +177,65 @@ impl Decryptor {
         };
 
         sk_send
-            .send(prf_key)
+            .send((prf_key, root))
             .map_err(|_| anyhow!("Failed to send secret key"))?;
         Ok(())
     }
 
-    async fn compute_simulated_keys(num_clients: usize) -> Result<DecryptorKeys> {
+    async fn compute_simulated_keys(
+        state: &DecryptorState,
+        num_clients: usize,
+    ) -> Result<(DecryptorKeys, Fr)> {
+        let dropout_key = state.setup_dropout_key.clone();
+        let setup_send = state.setup_send.clone();
         tokio::task::spawn_blocking(move || {
             let keygen_prf = ScalarPRF::new(&SIMULATE_PRF_KEY);
-            let prf_key =
-                (0..num_clients).fold(Scalar::ZERO, |acc, i| acc + keygen_prf.evaluate(i as u64));
-            DecryptorKeys {
+            let mut prf_key = Scalar::ZERO;
+            let mut leaves = Vec::with_capacity(num_clients);
+            let g_comm = Proof::get_g_comm();
+            for start in (0..num_clients).step_by(CLIENT_KEYS_BATCH_SIZE) {
+                let end = (start + CLIENT_KEYS_BATCH_SIZE).min(num_clients);
+                let clients = (start..end)
+                    .map(|i| {
+                        let key = keygen_prf.evaluate(i as u64);
+                        prf_key += key;
+                        (i as u32, key)
+                    })
+                    .collect::<Vec<_>>();
+                let records = dropout_key.key_records(&clients);
+                let batch = clients
+                    .into_iter()
+                    .zip(records)
+                    .map(|((id, key), record)| {
+                        leaves.push(record.leaf_hash(id));
+                        (id, g_comm * key, record)
+                    })
+                    .collect();
+                setup_send
+                    .send(SetupToAggregator::ClientKeysBatch(batch))
+                    .ok();
+            }
+            let root = registry_root_from_leaves(leaves);
+            let mut verifier_key = (*dropout_key).clone();
+            verifier_key
+                .set_registry_root(root)
+                .expect("root serializes");
+            let keys = DecryptorKeys {
                 secret_key: SecretKey {
                     prf_key,
                     keygen_prf,
                 },
-                dropout_key: DropoutVerifierKey::simulated(num_clients),
-            }
+                dropout_key: verifier_key,
+            };
+            (keys, root)
         })
         .await
         .map_err(|e| anyhow!("{e}"))
     }
 
     /// Persists the keys and closes registration.
-    fn finish_setup(state: &DecryptorState, keys: DecryptorKeys) -> Result<()> {
+    fn finish_setup(state: &DecryptorState, mut keys: DecryptorKeys) -> Result<()> {
+        keys.dropout_key.discard_proving_key();
         state.db.insert(b"keys", bincode::serialize(&keys)?)?;
         state.db.flush()?;
         info!("Saved keys to database");
@@ -215,21 +251,29 @@ impl Decryptor {
         first_idx: u32,
         first_ek: Scalar,
         num_clients: usize,
-    ) -> Result<Scalar> {
+    ) -> Result<(Scalar, Fr)> {
         let mut prf_key = first_ek;
         let mut batch = vec![(first_idx, first_ek)];
         let mut received = 1;
+        let mut leaves = vec![None; num_clients];
 
         loop {
             if batch.len() >= CLIENT_KEYS_BATCH_SIZE || received == num_clients {
                 let keys = Self::client_keys_batch(state, std::mem::take(&mut batch)).await?;
+                for (id, _, record) in &keys {
+                    leaves[*id as usize] = Some(record.leaf_hash(*id));
+                }
                 state
                     .setup_send
                     .send(SetupToAggregator::ClientKeysBatch(keys))
                     .ok();
             }
             if received == num_clients {
-                return Ok(prf_key);
+                let leaves = leaves
+                    .into_iter()
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or_else(|| anyhow!("incomplete ciphertext registry"))?;
+                return Ok((prf_key, registry_root_from_leaves(leaves)));
             }
 
             let ClientKey::Key(idx, ek) = ek_recv
@@ -374,14 +418,16 @@ impl Decryptor {
 
         // Finalize setup after last client
         if client_id == state.num_clients - 1 {
-            let prf_key = state.sk_recv.lock().await.take().unwrap().await?;
+            let (prf_key, root) = state.sk_recv.lock().await.take().unwrap().await?;
             let keygen_prf = state.keygen_prf.read().await.clone();
+            let mut dropout_key = DropoutVerifierKey::clone(&state.setup_dropout_key);
+            dropout_key.set_registry_root(root)?;
             let keys = DecryptorKeys {
                 secret_key: SecretKey {
                     prf_key,
                     keygen_prf,
                 },
-                dropout_key: DropoutVerifierKey::clone(&state.setup_dropout_key),
+                dropout_key,
             };
             Self::finish_setup(&state, keys)?;
         }
@@ -431,15 +477,19 @@ impl Decryptor {
                 Some(SetupToAggregator::ClientKeysBatch(keys)) => {
                     if received == 0 {
                         let paillier_key = state.setup_dropout_key.paillier_public_key().clone();
-                        make_request(socket, &Message::DropoutSetup { paillier_key }).await?;
+                        make_request(
+                            socket,
+                            &Message::DropoutSetup {
+                                paillier_key,
+                                proving_key: state.setup_dropout_key.proving_key().to_vec(),
+                                threshold: state.threshold,
+                                max_dropouts: state.setup_dropout_key.max_dropouts(),
+                            },
+                        )
+                        .await?;
                     }
                     received += keys.len();
                     make_request(socket, &Message::ClientKeysBatch { keys }).await?;
-                }
-                Some(SetupToAggregator::Simulate) => {
-                    make_request(socket, &Message::SimulateSetup {}).await?;
-                    info!("Simulated setup: aggregator notified");
-                    break;
                 }
                 None => break,
             }

@@ -2,12 +2,11 @@ use crate::{
     BATCH_REPORT_SIZE,
     agg_only_enc::{AggOnlyEnc, Ciphertext},
     crypto::{
-        G, Scalar,
+        G,
         hpke::{ServerKeys, hpke_decrypt},
         paillier,
-        prf::ScalarPRF,
     },
-    dropout::{DropoutProof, DropoutProverKey, DropoutVerifierKey, KeyRecord},
+    dropout::{DropoutProof, DropoutProverKey, KeyRecord},
     proofs::{Proof, VerifierKey},
     system::{ProverType, messages::*},
 };
@@ -33,13 +32,12 @@ const VERIFY_BATCH_SIZE: usize = 128;
 const KEY_COMMITMENTS_DB_KEY: &[u8] = b"kc";
 
 const DROPOUT_PAILLIER_KEY_DB_KEY: &[u8] = b"dropout_paillier_key";
+const DROPOUT_PROVING_KEY_DB_KEY: &[u8] = b"dropout_proving_key";
+const DROPOUT_POLICY_DB_KEY: &[u8] = b"dropout_policy";
 const DROPOUT_RECORDS_DB_PREFIX: &[u8] = b"dropout_records_";
 
 /// Number of clients whose dropout key records share one database entry.
 const KEY_RECORDS_PER_DB_ENTRY: usize = 4096;
-
-/// Number of clients whose dropout key records are derived at a time in a simulated setup.
-const SIMULATED_SETUP_CHUNK_SIZE: usize = 1 << 16;
 
 pub struct Aggregator {
     addr: String,
@@ -499,47 +497,44 @@ impl Aggregator {
         let setup_start = Instant::now();
         let num_clients = state.num_clients;
 
-        let (key_commitments, dropout_key) = match read_message(socket).await? {
-            Message::SimulateSetup {} => {
-                let keys =
-                    tokio::task::spawn_blocking(move || simulated_client_keys(num_clients)).await?;
-                info!(
-                    "Simulated setup: computed keys for {num_clients} clients in {:?}",
-                    setup_start.elapsed()
-                );
-                write_message(socket, &Message::Success {}).await?;
-                keys
-            }
-            Message::DropoutSetup { paillier_key } => {
-                write_message(socket, &Message::Success {}).await?;
-
-                let mut key_commitments = vec![G::generator(); num_clients];
-                let mut key_records = vec![None; num_clients];
-                let mut received = 0;
-                while received < num_clients {
-                    let Message::ClientKeysBatch { keys } = read_message(socket).await? else {
-                        return Err(anyhow!("Expected ClientKeysBatch"));
-                    };
-                    received += keys.len();
-                    for (idx, key_comm, key_record) in keys {
-                        let idx = idx as usize;
-                        ensure!(idx < num_clients, "Client index out of range");
-                        key_commitments[idx] = key_comm;
-                        key_records[idx] = Some(key_record);
-                    }
-                    write_message(socket, &Message::Success {}).await?;
-                }
-                let key_records = key_records
-                    .into_iter()
-                    .collect::<Option<Vec<_>>>()
-                    .ok_or_else(|| anyhow!("Missing client keys"))?;
-                (
-                    key_commitments,
-                    DropoutProverKey::new(paillier_key, key_records),
-                )
-            }
-            _ => return Err(anyhow!("Expected SimulateSetup or DropoutSetup")),
+        let Message::DropoutSetup {
+            paillier_key,
+            proving_key,
+            threshold,
+            max_dropouts,
+        } = read_message(socket).await?
+        else {
+            return Err(anyhow!("Expected DropoutSetup"));
         };
+        ensure!(threshold == state.threshold, "Dropout policy mismatch");
+        write_message(socket, &Message::Success {}).await?;
+        let mut key_commitments = vec![G::generator(); num_clients];
+        let mut key_records = vec![None; num_clients];
+        let mut received = 0;
+        while received < num_clients {
+            let Message::ClientKeysBatch { keys } = read_message(socket).await? else {
+                return Err(anyhow!("Expected ClientKeysBatch"));
+            };
+            received += keys.len();
+            for (idx, key_comm, key_record) in keys {
+                let idx = idx as usize;
+                ensure!(idx < num_clients, "Client index out of range");
+                key_commitments[idx] = key_comm;
+                key_records[idx] = Some(key_record);
+            }
+            write_message(socket, &Message::Success {}).await?;
+        }
+        let key_records = key_records
+            .into_iter()
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(|| anyhow!("Missing client keys"))?;
+        let dropout_key = DropoutProverKey::new(
+            paillier_key,
+            key_records,
+            proving_key,
+            threshold,
+            max_dropouts,
+        )?;
 
         let dropout_key = Arc::new(dropout_key);
         let db = state.db.clone();
@@ -616,27 +611,6 @@ impl Aggregator {
 
 // --- Client keys (setup material) ---
 
-/// Derives every client's key commitment and dropout key record from the
-/// fixed keys of a simulated setup.
-fn simulated_client_keys(num_clients: usize) -> (Vec<G>, DropoutProverKey) {
-    let prf = ScalarPRF::new(&SIMULATE_PRF_KEY);
-    let g_comm = Proof::get_g_comm();
-    let eval_keys: Vec<(u32, Scalar)> = (0..num_clients as u32)
-        .into_par_iter()
-        .map(|i| (i, prf.evaluate(i as u64)))
-        .collect();
-    let key_commitments = eval_keys.par_iter().map(|(_, ek)| g_comm * ek).collect();
-
-    let verifier_key = DropoutVerifierKey::simulated(num_clients);
-    let mut key_records = Vec::with_capacity(num_clients);
-    for chunk in eval_keys.chunks(SIMULATED_SETUP_CHUNK_SIZE) {
-        key_records.extend(verifier_key.key_records(chunk));
-    }
-    let dropout_key =
-        DropoutProverKey::new(verifier_key.paillier_public_key().clone(), key_records);
-    (key_commitments, dropout_key)
-}
-
 /// Format: num_clients (u64) + [chunk_len (u64) + chunk_data]*
 fn serialize_key_commitments(key_commitments: &[G]) -> Vec<u8> {
     const CHUNK_SIZE: usize = 100_000;
@@ -659,6 +633,11 @@ fn serialize_key_commitments(key_commitments: &[G]) -> Vec<u8> {
 fn store_dropout_key(db: &Db, key: &DropoutProverKey) -> Result<()> {
     let paillier_key = bincode::serialize(key.paillier_public_key())?;
     db.insert(DROPOUT_PAILLIER_KEY_DB_KEY, paillier_key)?;
+    db.insert(DROPOUT_PROVING_KEY_DB_KEY, key.proving_key())?;
+    db.insert(
+        DROPOUT_POLICY_DB_KEY,
+        bincode::serialize(&(key.threshold(), key.max_dropouts()))?,
+    )?;
 
     let groups = key.records().chunks(KEY_RECORDS_PER_DB_ENTRY);
     for (i, records) in groups.enumerate() {
@@ -674,6 +653,14 @@ fn load_dropout_key(db: &Db, num_clients: usize) -> Result<DropoutProverKey> {
         .get(DROPOUT_PAILLIER_KEY_DB_KEY)?
         .ok_or_else(|| anyhow!("No dropout key in DB"))?;
     let paillier_key: paillier::PublicKey = bincode::deserialize(&paillier_key)?;
+    let proving_key = db
+        .get(DROPOUT_PROVING_KEY_DB_KEY)?
+        .ok_or_else(|| anyhow!("No dropout proving key in DB"))?
+        .to_vec();
+    let policy = db
+        .get(DROPOUT_POLICY_DB_KEY)?
+        .ok_or_else(|| anyhow!("No dropout policy in DB"))?;
+    let (threshold, max_dropouts): (usize, usize) = bincode::deserialize(&policy)?;
 
     let mut records: Vec<KeyRecord> = Vec::with_capacity(num_clients);
     for entry in db.scan_prefix(DROPOUT_RECORDS_DB_PREFIX).values() {
@@ -684,7 +671,7 @@ fn load_dropout_key(db: &Db, num_clients: usize) -> Result<DropoutProverKey> {
         "Expected dropout key records for {num_clients} clients, found {}",
         records.len()
     );
-    Ok(DropoutProverKey::new(paillier_key, records))
+    DropoutProverKey::new(paillier_key, records, proving_key, threshold, max_dropouts)
 }
 
 // --- Chunk processing (decrypt, verify, aggregate) ---
@@ -762,13 +749,14 @@ fn process_chunk(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{crypto::Scalar, dropout::DropoutVerifierKey};
 
     /// The dropout key must survive the database, in order, when its records
     /// span several entries.
     #[test]
     fn dropout_key_roundtrips_through_db() -> Result<()> {
         let num_clients = 2 * KEY_RECORDS_PER_DB_ENTRY + 3;
-        let verifier_key = DropoutVerifierKey::generate(num_clients, &mut OsRng);
+        let verifier_key = DropoutVerifierKey::generate(num_clients, num_clients, 0, &mut OsRng)?;
         // Encrypting is slow, so the records cycle through a few distinct ones.
         let distinct = verifier_key.key_records(&[
             (0, Scalar::from(1u64)),
@@ -776,7 +764,13 @@ mod tests {
             (2, Scalar::from(3u64)),
         ]);
         let records: Vec<KeyRecord> = distinct.iter().cycle().take(num_clients).cloned().collect();
-        let key = DropoutProverKey::new(verifier_key.paillier_public_key().clone(), records);
+        let key = DropoutProverKey::new(
+            verifier_key.paillier_public_key().clone(),
+            records,
+            verifier_key.proving_key().to_vec(),
+            num_clients,
+            0,
+        )?;
 
         let db = sled::Config::default().temporary(true).open()?;
         assert!(load_dropout_key(&db, num_clients).is_err());

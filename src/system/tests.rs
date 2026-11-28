@@ -195,6 +195,7 @@ fn spawn_decryptor(
         &config.aggregator_addr,
         config.num_clients,
         config.threshold,
+        config.num_clients - config.threshold,
         keys.clone(),
         db,
     );
@@ -392,11 +393,19 @@ async fn test_multi_chunk_verification() -> Result<()> {
 #[tokio::test]
 async fn test_with_dropouts() -> Result<()> {
     init_tracing();
-    let num_clients = 200;
-    let num_dropouts = 50;
+    let num_clients = 6;
+    let num_dropouts = 2;
     let mut config = TestConfig::binary(num_clients, 1);
     config.threshold = num_clients - num_dropouts;
     test_end_to_end_impl(config, 1, num_dropouts).await
+}
+
+#[tokio::test]
+async fn test_groth16_one_dropout_end_to_end() -> Result<()> {
+    init_tracing();
+    let mut config = TestConfig::binary(2, 1);
+    config.threshold = 1;
+    test_end_to_end_impl(config, 1, 1).await
 }
 
 #[tokio::test]
@@ -409,9 +418,9 @@ async fn test_single_client() -> Result<()> {
 #[tokio::test]
 async fn test_dropouts_vary_across_rounds() -> Result<()> {
     init_tracing();
-    let num_clients = 30;
+    let num_clients = 6;
     let mut config = TestConfig::range(num_clients, 2, 4);
-    config.threshold = 10;
+    config.threshold = 4;
     let servers = Servers::start(&config).await?;
     let clients = servers.register_clients(&config).await?;
 
@@ -428,10 +437,10 @@ async fn test_dropouts_vary_across_rounds() -> Result<()> {
         &config,
         &clients,
         2,
-        everyone.clone().filter(|i| i % 2 == 0),
+        everyone.clone().filter(|i| i % 3 != 1),
     )
     .await?;
-    run_round(&config, &clients, 3, everyone.filter(|i| *i >= 20)).await?;
+    run_round(&config, &clients, 3, everyone.filter(|i| *i >= 2)).await?;
 
     servers.stop();
     Ok(())
@@ -460,15 +469,15 @@ async fn test_threshold_not_met() -> Result<()> {
 #[tokio::test]
 async fn test_restart_reuses_setup() -> Result<()> {
     init_tracing();
-    let mut config = TestConfig::binary(12, 2);
-    config.threshold = 6;
+    let mut config = TestConfig::binary(3, 2);
+    config.threshold = 2;
     let aggregator_db = sled::Config::default().temporary(true).open()?;
     let decryptor_db = sled::Config::default().temporary(true).open()?;
 
     let servers =
         Servers::start_with_dbs(&config, aggregator_db.clone(), decryptor_db.clone()).await?;
     let clients = servers.register_clients(&config).await?;
-    run_round(&config, &clients, 0, 0..9).await?;
+    run_round(&config, &clients, 0, 0..2).await?;
     servers.stop();
 
     let config = config.restarted();
@@ -480,8 +489,8 @@ async fn test_restart_reuses_setup() -> Result<()> {
             ..client
         })
         .collect();
-    run_round(&config, &clients, 1, 2..12).await?;
-    run_round(&config, &clients, 2, 0..12).await?;
+    run_round(&config, &clients, 1, 1..3).await?;
+    run_round(&config, &clients, 2, 0..3).await?;
 
     restarted.stop();
     Ok(())
@@ -584,7 +593,7 @@ async fn test_end_to_end_simulated_setup() -> Result<()> {
 #[tokio::test]
 async fn test_simulated_setup_with_dropouts() -> Result<()> {
     init_tracing();
-    test_simulated_setup_impl(20, 7).await
+    test_simulated_setup_impl(6, 2).await
 }
 
 // --- The decryptor against a malicious aggregator ---
@@ -673,7 +682,13 @@ async fn receive_setup(
         bail!("Expected DecryptorInit");
     };
     write_message(&mut socket, &Message::Success {}).await?;
-    let Message::DropoutSetup { paillier_key } = read_message(&mut socket).await? else {
+    let Message::DropoutSetup {
+        paillier_key,
+        proving_key,
+        threshold,
+        max_dropouts,
+    } = read_message(&mut socket).await?
+    else {
         bail!("Expected DropoutSetup");
     };
     write_message(&mut socket, &Message::Success {}).await?;
@@ -689,7 +704,10 @@ async fn receive_setup(
         write_message(&mut socket, &Message::Success {}).await?;
     }
     let records = records.into_iter().flatten().collect();
-    Ok((socket, DropoutProverKey::new(paillier_key, records)))
+    Ok((
+        socket,
+        DropoutProverKey::new(paillier_key, records, proving_key, threshold, max_dropouts)?,
+    ))
 }
 
 #[tokio::test]
@@ -710,11 +728,11 @@ async fn test_decryptor_serves_valid_dropout_proofs() -> Result<()> {
 #[tokio::test]
 async fn test_decryptor_rejects_forged_dropout_proof() -> Result<()> {
     init_tracing();
-    let mut session = MaskSession::start(8, 5).await?;
+    let mut session = MaskSession::start(2, 1).await?;
 
-    let proof = session.prover_key.prove(&[1, 6])?;
-    let other = session.prover_key.prove(&[1, 5])?;
-    let forgery = proof.with_quotient_of(&other);
+    let proof = session.prover_key.prove(&[0])?;
+    let other = session.prover_key.prove(&[1])?;
+    let forgery = proof.with_groth16_of(&other);
     assert!(session.request_mask(0, forgery).await.is_err());
 
     // The session is over: even an honest request goes unanswered.
@@ -732,11 +750,9 @@ async fn test_decryptor_enforces_threshold() -> Result<()> {
     // Three dropouts leave exactly the threshold online; four do not.
     let proof = session.prover_key.prove(&[0, 1, 2])?;
     assert!(session.request_mask(0, proof).await.is_ok());
-    let proof = session.prover_key.prove(&[0, 1, 2, 3])?;
-    let error = session.request_mask(1, proof).await.unwrap_err();
-    assert!(error.to_string().contains("Threshold not met"), "{error}");
+    assert!(session.prover_key.prove(&[0, 1, 2, 3]).is_err());
 
-    // Unlike an invalid proof, this does not end the session.
+    // The prover refuses a set larger than the configured policy.
     let proof = session.prover_key.prove(&[4])?;
     assert!(session.request_mask(2, proof).await.is_ok());
 

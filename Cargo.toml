@@ -34,12 +34,14 @@ subtle = "2.6.1"
 tari_bulletproofs_plus = "0.4.1"
 x509-parser = { version = "0.18.0", features = ["verify"]}
 
-# Dropout-key aggregation: Paillier over GMP, and BLS12-381 for the dropout proof
+# Dropout-key aggregation: Paillier and an arkworks Groth16 circuit
 ark-bls12-381 = "0.5"
-ark-ec = { version = "0.5", features = ["parallel"] }
 ark-ff = { version = "0.5", features = ["parallel"] }
-ark-poly = { version = "0.5", features = ["parallel"] }
 ark-serialize = "0.5"
+ark-groth16 = "0.5"
+ark-relations = "0.5"
+ark-r1cs-std = "0.5"
+ark-crypto-primitives = { version = "0.5", features = ["r1cs", "sponge"] }
 rug = { version = "1", default-features = false, features = ["integer", "std"] }
 
 [dev-dependencies]
