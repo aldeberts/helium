@@ -1,4 +1,5 @@
 /target
+/bench-results
 
 experiment.db
 experiment.db_decryptor

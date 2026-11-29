@@ -1115,6 +1115,7 @@ dependencies = [
  "group",
  "hpke",
  "itertools 0.14.0",
+ "libc",
  "merlin",
  "rand",
  "rand_chacha",

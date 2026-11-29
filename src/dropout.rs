@@ -19,6 +19,7 @@ use rayon::prelude::*;
 use rug::{Integer, integer::Order};
 use serde::{Deserialize, Serialize};
 use snark::{CircuitConfig, Registry, Slot, SubsetCircuit};
+use std::time::Instant;
 
 pub const PAILLIER_MODULUS_BITS: u32 = 2048;
 
@@ -70,6 +71,27 @@ pub struct DropoutKeySum {
     pub count: usize,
 }
 
+/// Stage timings for benchmarking the heavy server's dropout correction.
+pub struct ProveTimings {
+    pub aggregation_nanos: u64,
+    pub snark_nanos: u64,
+}
+
+/// Stage timings for benchmarking the light server's dropout correction.
+pub struct VerifyTimings {
+    pub snark_nanos: u64,
+    pub decryption_nanos: u64,
+}
+
+pub struct SetupTimings {
+    pub paillier_keygen_nanos: u64,
+    pub snark_setup_nanos: u64,
+}
+
+fn elapsed_nanos(start: Instant) -> u64 {
+    u64::try_from(start.elapsed().as_nanos()).expect("benchmark duration fits u64")
+}
+
 fn encode_ark<T: CanonicalSerialize>(value: &T) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     value.serialize_compressed(&mut bytes)?;
@@ -101,6 +123,15 @@ impl DropoutVerifierKey {
         max_dropouts: usize,
         rng: &mut R,
     ) -> Result<Self> {
+        Self::generate_with_timing(num_clients, threshold, max_dropouts, rng).map(|(key, _)| key)
+    }
+
+    pub fn generate_with_timing<R: RngCore + CryptoRng>(
+        num_clients: usize,
+        threshold: usize,
+        max_dropouts: usize,
+        rng: &mut R,
+    ) -> Result<(Self, SetupTimings)> {
         ensure!(
             num_clients > 0 && num_clients <= u32::MAX as usize,
             "invalid client population"
@@ -110,7 +141,9 @@ impl DropoutVerifierKey {
             max_dropouts <= num_clients - threshold,
             "capacity exceeds dropout policy"
         );
+        let paillier_start = Instant::now();
         let paillier = paillier::SecretKey::generate(PAILLIER_MODULUS_BITS, rng);
+        let paillier_keygen_nanos = elapsed_nanos(paillier_start);
         // Each Heli scalar is below 2^256, so even the largest authorized
         // integer sum must fit in the Paillier plaintext space without wrap.
         let max_sum = Integer::from(max_dropouts as u64) << 256;
@@ -124,19 +157,27 @@ impl DropoutVerifierKey {
             threshold,
             max_dropouts,
         });
+        let snark_start = Instant::now();
         let proving_key =
             Groth16::<Bls12_381>::generate_random_parameters_with_reduction(circuit, rng)?;
         let verifying_key = encode_ark(&proving_key.vk)?;
         let proving_key = encode_ark(&proving_key)?;
-        Ok(Self {
-            paillier,
-            num_clients,
-            threshold,
-            max_dropouts,
-            verifying_key,
-            proving_key,
-            registry_root: None,
-        })
+        let snark_setup_nanos = elapsed_nanos(snark_start);
+        Ok((
+            Self {
+                paillier,
+                num_clients,
+                threshold,
+                max_dropouts,
+                verifying_key,
+                proving_key,
+                registry_root: None,
+            },
+            SetupTimings {
+                paillier_keygen_nanos,
+                snark_setup_nanos,
+            },
+        ))
     }
 
     pub fn paillier_public_key(&self) -> &paillier::PublicKey {
@@ -174,6 +215,13 @@ impl DropoutVerifierKey {
     }
 
     pub fn verify(&self, proof: &DropoutProof) -> Result<DropoutKeySum> {
+        self.verify_with_timing(proof).map(|(sum, _)| sum)
+    }
+
+    pub fn verify_with_timing(
+        &self,
+        proof: &DropoutProof,
+    ) -> Result<(DropoutKeySum, VerifyTimings)> {
         ensure!(
             proof.count <= self.max_dropouts && proof.count <= self.num_clients - self.threshold,
             "dropout limit exceeded"
@@ -189,6 +237,7 @@ impl DropoutVerifierKey {
                 .as_ref()
                 .ok_or_else(|| anyhow!("registry incomplete"))?,
         )?;
+        let snark_start = Instant::now();
         let vk: VerifyingKey<Bls12_381> = decode_ark(&self.verifying_key)?;
         let groth16: Proof<Bls12_381> = decode_ark(&proof.groth16)?;
         let inputs = snark::public_inputs(root, proof.count, proof.key_sum.as_integer());
@@ -196,11 +245,20 @@ impl DropoutVerifierKey {
             Groth16::<Bls12_381>::verify_proof(&prepare_verifying_key(&vk), &groth16, &inputs)?,
             "invalid dropout proof"
         );
+        let snark_nanos = elapsed_nanos(snark_start);
+        let decryption_start = Instant::now();
         let plaintext = self.paillier.decrypt(&proof.key_sum)?;
-        Ok(DropoutKeySum {
-            key_sum: integer_to_scalar(&plaintext)?,
-            count: proof.count,
-        })
+        let decryption_nanos = elapsed_nanos(decryption_start);
+        Ok((
+            DropoutKeySum {
+                key_sum: integer_to_scalar(&plaintext)?,
+                count: proof.count,
+            },
+            VerifyTimings {
+                snark_nanos,
+                decryption_nanos,
+            },
+        ))
     }
 }
 
@@ -211,6 +269,16 @@ impl KeyRecord {
 
     pub fn leaf_hash(&self, index: u32) -> Fr {
         snark::leaf_hash(index, self.encrypted_key.as_integer())
+    }
+}
+
+impl DropoutProof {
+    pub fn groth16_bytes(&self) -> &[u8] {
+        &self.groth16
+    }
+
+    pub fn aggregate_ciphertext(&self) -> &paillier::Ciphertext {
+        &self.key_sum
     }
 }
 
@@ -272,6 +340,10 @@ impl DropoutProverKey {
     }
 
     pub fn prove(&self, dropouts: &[u32]) -> Result<DropoutProof> {
+        self.prove_with_timing(dropouts).map(|(proof, _)| proof)
+    }
+
+    pub fn prove_with_timing(&self, dropouts: &[u32]) -> Result<(DropoutProof, ProveTimings)> {
         ensure!(
             dropouts.len() <= self.config.num_clients - self.config.threshold,
             "Threshold not met"
@@ -295,7 +367,10 @@ impl DropoutProverKey {
         let ciphertexts = sorted
             .iter()
             .map(|id| self.records[*id as usize].ciphertext());
+        let aggregation_start = Instant::now();
         let key_sum = self.paillier.sum(ciphertexts.par_bridge());
+        let aggregation_nanos = elapsed_nanos(aggregation_start);
+        let snark_start = Instant::now();
         let depth = self.registry.levels.len() - 1;
         let mut slots = sorted
             .iter()
@@ -321,11 +396,19 @@ impl DropoutProverKey {
         let pk: ProvingKey<Bls12_381> = decode_ark(&self.proving_key)?;
         let groth16 =
             Groth16::<Bls12_381>::create_random_proof_with_reduction(circuit, &pk, &mut OsRng)?;
-        Ok(DropoutProof {
-            key_sum,
-            count: sorted.len(),
-            groth16: encode_ark(&groth16)?,
-        })
+        let groth16 = encode_ark(&groth16)?;
+        let snark_nanos = elapsed_nanos(snark_start);
+        Ok((
+            DropoutProof {
+                key_sum,
+                count: sorted.len(),
+                groth16,
+            },
+            ProveTimings {
+                aggregation_nanos,
+                snark_nanos,
+            },
+        ))
     }
 }
 
