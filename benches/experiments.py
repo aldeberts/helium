@@ -182,8 +182,17 @@ def sweep_one(name, args):
         metadata_path = step_dir / "step.json"
         if result_path.exists():
             previous = json.loads(result_path.read_text())
-            expected = (item.clients, item.capacity, item.measurements, item.bitwidth)
-            actual = tuple(previous[field] for field in ("clients", "capacity", "measurements", "bitwidth"))
+            expected = (item.clients, item.capacity, item.dropouts, item.measurements,
+                        item.bitwidth, item.server_work, item.setup_only)
+            actual = (
+                previous["clients"], previous["capacity"],
+                None if previous["setup_only"] else previous["cases"][0]["dropouts"],
+                previous["measurements"], previous["bitwidth"],
+                previous["server_work"], previous["setup_only"],
+            )
+            if item.setup_only:
+                expected = (item.clients, item.capacity, None, item.measurements,
+                            item.bitwidth, item.server_work, item.setup_only)
             if actual != expected:
                 raise RuntimeError(f"step {step} has mismatched saved parameters")
             if metadata_path.exists():

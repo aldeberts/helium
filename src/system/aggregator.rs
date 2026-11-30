@@ -633,7 +633,7 @@ fn serialize_key_commitments(key_commitments: &[G]) -> Vec<u8> {
 fn store_dropout_key(db: &Db, key: &DropoutProverKey) -> Result<()> {
     let paillier_key = bincode::serialize(key.paillier_public_key())?;
     db.insert(DROPOUT_PAILLIER_KEY_DB_KEY, paillier_key)?;
-    db.insert(DROPOUT_PROVING_KEY_DB_KEY, key.proving_key())?;
+    db.insert(DROPOUT_PROVING_KEY_DB_KEY, key.proving_key()?)?;
     db.insert(
         DROPOUT_POLICY_DB_KEY,
         bincode::serialize(&(key.threshold(), key.max_dropouts()))?,

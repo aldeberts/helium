@@ -46,6 +46,7 @@ ark-crypto-primitives = { version = "0.5", features = ["r1cs", "sponge"] }
 rug = { version = "1", default-features = false, features = ["integer", "std"] }
 
 [dev-dependencies]
+ark-poly = "0.5"
 generic-array = "0.14"
 rand = "0.8.5"
 criterion = "0.6"

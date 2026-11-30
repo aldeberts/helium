@@ -390,9 +390,21 @@ def run_benchmark(config):
             time.sleep(2)
         else:
             raise RuntimeError("heavy benchmark did not finish after the light server exited")
-        heavy_log = ssh(
-            config.heavy, 'cat "$HOME/heli-heavy.log"', config, capture=True, check=False
-        ).stdout
+        heavy_log = ""
+        for _ in range(6):
+            fetched = ssh(
+                config.heavy, 'cat "$HOME/heli-heavy.log"', config,
+                capture=True, check=False,
+            )
+            heavy_log = fetched.stdout
+            if fetched.returncode == 0 and peak_rss_kib(heavy_log) is not None:
+                break
+            time.sleep(2)
+        else:
+            config.output.mkdir(parents=True, exist_ok=True)
+            (config.output / "heavy.log").write_text(heavy_log)
+            (config.output / "light.log").write_text(light_output.stdout + light_output.stderr)
+            raise RuntimeError(f"could not read complete heavy timing log; saved available logs to {config.output}")
         heavy_exit = ssh(
             config.heavy, 'cat "$HOME/heli-heavy.done"', config, capture=True
         ).stdout.strip()

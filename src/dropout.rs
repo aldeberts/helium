@@ -12,14 +12,23 @@ pub(crate) mod snark;
 use crate::crypto::{Scalar, paillier};
 use anyhow::{Result, anyhow, ensure};
 use ark_bls12_381::{Bls12_381, Fr};
-use ark_groth16::{Groth16, Proof, ProvingKey, VerifyingKey, prepare_verifying_key};
+use ark_ff::UniformRand;
+use ark_groth16::{
+    Groth16, PreparedVerifyingKey, Proof, ProvingKey, VerifyingKey, prepare_verifying_key,
+};
+use ark_relations::r1cs::{
+    ConstraintMatrices, ConstraintSynthesizer, ConstraintSystem, OptimizationGoal, SynthesisMode,
+};
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use rand_core::{CryptoRng, OsRng, RngCore};
 use rayon::prelude::*;
 use rug::{Integer, integer::Order};
 use serde::{Deserialize, Serialize};
 use snark::{CircuitConfig, Registry, Slot, SubsetCircuit};
-use std::time::Instant;
+use std::{
+    sync::{Arc, Mutex, OnceLock},
+    time::Instant,
+};
 
 pub const PAILLIER_MODULUS_BITS: u32 = 2048;
 
@@ -30,6 +39,8 @@ pub struct DropoutVerifierKey {
     threshold: usize,
     max_dropouts: usize,
     verifying_key: Vec<u8>,
+    #[serde(skip)]
+    prepared_verifying_key: Arc<OnceLock<PreparedVerifyingKey<Bls12_381>>>,
     proving_key: Vec<u8>,
     registry_root: Option<Vec<u8>>,
 }
@@ -42,7 +53,9 @@ pub struct KeyRecord {
 pub struct DropoutProverKey {
     paillier: paillier::PublicKey,
     records: Vec<KeyRecord>,
-    proving_key: Vec<u8>,
+    proving_key: Mutex<Option<Vec<u8>>>,
+    decoded_proving_key: OnceLock<ProvingKey<Bls12_381>>,
+    matrices: OnceLock<ConstraintMatrices<Fr>>,
     config: CircuitConfig,
     registry: Registry,
 }
@@ -75,6 +88,8 @@ pub struct DropoutKeySum {
 pub struct ProveTimings {
     pub aggregation_nanos: u64,
     pub snark_nanos: u64,
+    pub proving_key_decode_nanos: u64,
+    pub groth16_nanos: u64,
 }
 
 /// Stage timings for benchmarking the light server's dropout correction.
@@ -170,6 +185,7 @@ impl DropoutVerifierKey {
                 threshold,
                 max_dropouts,
                 verifying_key,
+                prepared_verifying_key: Arc::new(OnceLock::new()),
                 proving_key,
                 registry_root: None,
             },
@@ -238,11 +254,17 @@ impl DropoutVerifierKey {
                 .ok_or_else(|| anyhow!("registry incomplete"))?,
         )?;
         let snark_start = Instant::now();
-        let vk: VerifyingKey<Bls12_381> = decode_ark(&self.verifying_key)?;
+        let prepared = if let Some(prepared) = self.prepared_verifying_key.get() {
+            prepared
+        } else {
+            let vk: VerifyingKey<Bls12_381> = decode_ark(&self.verifying_key)?;
+            self.prepared_verifying_key
+                .get_or_init(|| prepare_verifying_key(&vk))
+        };
         let groth16: Proof<Bls12_381> = decode_ark(&proof.groth16)?;
         let inputs = snark::public_inputs(root, proof.count, proof.key_sum.as_integer());
         ensure!(
-            Groth16::<Bls12_381>::verify_proof(&prepare_verifying_key(&vk), &groth16, &inputs)?,
+            Groth16::<Bls12_381>::verify_proof(prepared, &groth16, &inputs)?,
             "invalid dropout proof"
         );
         let snark_nanos = elapsed_nanos(snark_start);
@@ -317,7 +339,9 @@ impl DropoutProverKey {
         Ok(Self {
             paillier,
             records,
-            proving_key,
+            proving_key: Mutex::new(Some(proving_key)),
+            decoded_proving_key: OnceLock::new(),
+            matrices: OnceLock::new(),
             config,
             registry,
         })
@@ -329,8 +353,20 @@ impl DropoutProverKey {
     pub fn records(&self) -> &[KeyRecord] {
         &self.records
     }
-    pub fn proving_key(&self) -> &[u8] {
-        &self.proving_key
+    pub fn proving_key(&self) -> Result<Vec<u8>> {
+        let guard = self
+            .proving_key
+            .lock()
+            .map_err(|_| anyhow!("serialized proving key lock poisoned"))?;
+        if let Some(bytes) = guard.as_ref() {
+            return Ok(bytes.clone());
+        }
+        drop(guard);
+        encode_ark(
+            self.decoded_proving_key
+                .get()
+                .ok_or_else(|| anyhow!("proving key unavailable"))?,
+        )
     }
     pub fn threshold(&self) -> usize {
         self.config.threshold
@@ -393,9 +429,71 @@ impl DropoutProverKey {
             aggregate: key_sum.as_integer().clone(),
             slots,
         };
-        let pk: ProvingKey<Bls12_381> = decode_ark(&self.proving_key)?;
-        let groth16 =
-            Groth16::<Bls12_381>::create_random_proof_with_reduction(circuit, &pk, &mut OsRng)?;
+        let decode_start = Instant::now();
+        let pk = if let Some(pk) = self.decoded_proving_key.get() {
+            pk
+        } else {
+            let mut encoded = self
+                .proving_key
+                .lock()
+                .map_err(|_| anyhow!("serialized proving key lock poisoned"))?;
+            if self.decoded_proving_key.get().is_none() {
+                let bytes = encoded
+                    .as_ref()
+                    .ok_or_else(|| anyhow!("serialized proving key unavailable"))?;
+                let decoded: ProvingKey<Bls12_381> = decode_ark(bytes)?;
+                let _ = self.decoded_proving_key.set(decoded);
+                encoded.take();
+            }
+            self.decoded_proving_key
+                .get()
+                .expect("decoded proving key was initialized")
+        };
+        let proving_key_decode_nanos = elapsed_nanos(decode_start);
+        let groth16_start = Instant::now();
+        let cs = ConstraintSystem::<Fr>::new_ref();
+        cs.set_optimization_goal(OptimizationGoal::Constraints);
+        if self.matrices.get().is_some() {
+            cs.set_mode(SynthesisMode::Prove {
+                construct_matrices: false,
+            });
+        }
+        circuit.generate_constraints(cs.clone())?;
+        if self.matrices.get().is_none() {
+            cs.finalize();
+            let matrices = cs
+                .to_matrices()
+                .ok_or_else(|| anyhow!("dropout constraint matrices unavailable"))?;
+            let _ = self.matrices.set(matrices);
+        }
+        let matrices = self
+            .matrices
+            .get()
+            .expect("dropout constraint matrices were initialized");
+        ensure!(
+            cs.num_constraints() == matrices.num_constraints
+                && cs.num_instance_variables() == matrices.num_instance_variables
+                && cs.num_witness_variables() == matrices.num_witness_variables,
+            "dropout circuit shape changed"
+        );
+        let assignment = {
+            let cs = cs.borrow().expect("dropout constraint system exists");
+            [
+                cs.instance_assignment.as_slice(),
+                cs.witness_assignment.as_slice(),
+            ]
+            .concat()
+        };
+        let groth16 = Groth16::<Bls12_381>::create_proof_with_reduction_and_matrices(
+            pk,
+            Fr::rand(&mut OsRng),
+            Fr::rand(&mut OsRng),
+            matrices,
+            matrices.num_instance_variables,
+            matrices.num_constraints,
+            &assignment,
+        )?;
+        let groth16_nanos = elapsed_nanos(groth16_start);
         let groth16 = encode_ark(&groth16)?;
         let snark_nanos = elapsed_nanos(snark_start);
         Ok((
@@ -407,6 +505,8 @@ impl DropoutProverKey {
             ProveTimings {
                 aggregation_nanos,
                 snark_nanos,
+                proving_key_decode_nanos,
+                groth16_nanos,
             },
         ))
     }
@@ -469,6 +569,10 @@ mod tests {
             );
 
             if ids == [0, 1] {
+                let restored: DropoutVerifierKey =
+                    bincode::deserialize(&bincode::serialize(&verifier)?)?;
+                assert_eq!(restored.verify(&proof)?, verifier.verify(&proof)?);
+
                 let mut wrong_ciphertext = proof.clone();
                 wrong_ciphertext.key_sum = records[2].ciphertext().clone();
                 assert!(verifier.verify(&wrong_ciphertext).is_err());
@@ -492,6 +596,8 @@ mod tests {
             }
         }
 
+        assert!(prover.proving_key.lock().unwrap().is_none());
+        assert!(!prover.proving_key()?.is_empty());
         assert!(prover.prove(&[0, 0]).is_err());
         assert!(prover.prove(&[3]).is_err());
         assert!(prover.prove(&[0, 1, 2]).is_err());

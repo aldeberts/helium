@@ -56,6 +56,26 @@ fn print_stats(stage: &str, samples: &[Duration]) {
     );
 }
 
+fn resources() -> Result<(Duration, u64)> {
+    let mut usage = std::mem::MaybeUninit::<libc::rusage>::uninit();
+    // getrusage only writes to the caller-owned structure.
+    ensure!(
+        unsafe { libc::getrusage(libc::RUSAGE_SELF, usage.as_mut_ptr()) } == 0,
+        "getrusage failed"
+    );
+    let usage = unsafe { usage.assume_init() };
+    let cpu = Duration::from_secs(usage.ru_utime.tv_sec as u64)
+        + Duration::from_micros(usage.ru_utime.tv_usec as u64)
+        + Duration::from_secs(usage.ru_stime.tv_sec as u64)
+        + Duration::from_micros(usage.ru_stime.tv_usec as u64);
+    // On macOS ru_maxrss is bytes; on Linux it is kilobytes.
+    #[cfg(target_os = "macos")]
+    let peak_rss_bytes = usage.ru_maxrss as u64;
+    #[cfg(not(target_os = "macos"))]
+    let peak_rss_bytes = (usage.ru_maxrss as u64) * 1024;
+    Ok((cpu, peak_rss_bytes))
+}
+
 fn main() -> Result<()> {
     let config = Config::parse();
     ensure!(
@@ -142,11 +162,22 @@ fn main() -> Result<()> {
             .iter()
             .fold(Scalar::ZERO, |sum, (_, key)| sum + key);
         let mut prove_times = Vec::with_capacity(config.prove_iterations);
+        let mut decode_times = Vec::with_capacity(config.prove_iterations);
+        let mut groth16_times = Vec::with_capacity(config.prove_iterations);
+        let mut cpu_times = Vec::with_capacity(config.prove_iterations);
+        let mut peak_rss_bytes = 0;
         let mut proof = None;
         for _ in 0..config.prove_iterations {
+            let (cpu_before, _) = resources()?;
             let started = Instant::now();
-            let generated = black_box(prover.prove(black_box(&ids))?);
+            let (generated, stages) = prover.prove_with_timing(black_box(&ids))?;
+            let generated = black_box(generated);
             prove_times.push(started.elapsed());
+            let (cpu_after, peak) = resources()?;
+            cpu_times.push(cpu_after - cpu_before);
+            peak_rss_bytes = peak_rss_bytes.max(peak);
+            decode_times.push(Duration::from_nanos(stages.proving_key_decode_nanos));
+            groth16_times.push(Duration::from_nanos(stages.groth16_nanos));
             proof = Some(generated);
         }
         let proof = proof.expect("positive proof iteration count");
@@ -163,6 +194,17 @@ fn main() -> Result<()> {
         }
         println!("Dropouts: {count}; proof: {proof_bytes} bytes");
         print_stats("Heavy aggregate + Groth16 prove", &prove_times);
+        print_stats("  Cold first proof", &prove_times[..1]);
+        if prove_times.len() > 1 {
+            print_stats("  Warm subsequent proofs", &prove_times[1..]);
+        }
+        print_stats("  Proving key decode", &decode_times);
+        print_stats("  Groth16 proof computation", &groth16_times);
+        print_stats("Heavy proof CPU time", &cpu_times);
+        println!(
+            "Peak process RSS: {:.1} MiB",
+            peak_rss_bytes as f64 / 1_048_576.0
+        );
         print_stats("Light verify + Paillier decrypt", &verify_times);
         println!();
     }
