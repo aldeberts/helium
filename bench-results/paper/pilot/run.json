@@ -1,0 +1,15 @@
+{
+  "run": {
+    "name": "pilot",
+    "figure": "pipeline check",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": [
+      0,
+      1
+    ],
+    "setup_only": false
+  },
+  "status": "complete",
+  "vm_wall_s": 132.9428113331087
+}

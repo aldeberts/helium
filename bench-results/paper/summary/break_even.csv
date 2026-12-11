@@ -1,0 +1,2 @@
+clients,largest_proved_capacity,heli_recovery_ns_per_dropout,heli_recovery_source,helium_verify_plus_decrypt_ms,cpu_break_even_dropouts,cpu_break_even_over_capacity,cpu_break_even_constraints,helium_proof_plus_ciphertext_bytes,communication_break_even_dropouts
+100,1,10.784701,"sweep at 1,000,000 dropouts",10.171419,943134.0748343418,943134.0748343418,20964918849,712,237.33333333333334
