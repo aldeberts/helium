@@ -1,0 +1,27 @@
+Heavy server listening on 0.0.0.0:9000
+Connected to light server at 10.128.0.4:36858
+Heavy registry preparation    mean    5365.85 ms  min    5365.85 ms  max    5365.85 ms  n=1
+Heavy registry CPU core-ms    mean    5360.24 ms  min    5360.24 ms  max    5360.24 ms  n=1
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench heavy --listen 0.0.0.0:9000"
+	User time (seconds): 5.41
+	System time (seconds): 0.03
+	Percent of CPU this job got: 12%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:42.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 65552
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 29
+	Minor (reclaiming a frame) page faults: 17228
+	Voluntary context switches: 284
+	Involuntary context switches: 29
+	Swaps: 0
+	File system inputs: 5480
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

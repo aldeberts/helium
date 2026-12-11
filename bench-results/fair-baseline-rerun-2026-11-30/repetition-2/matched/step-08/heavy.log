@@ -1,0 +1,18 @@
+[2m2026-11-30T10:05:00.217334Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Aggregator listening on 10.128.0.6:9000
+[2m2026-11-30T10:05:17.929721Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Simulated setup: computed 10000 key commitments in 8.441067666s
+[2m2026-11-30T10:05:18.038930Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Serialized 10000 key commitments in 109.09454ms
+[2m2026-11-30T10:05:18.040375Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Wrote key commitments to DB in 1.404885ms
+[2m2026-11-30T10:05:18.040537Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Setup complete: 10000 key commitments in 8.551888298s
+[2m2026-11-30T10:05:18.040558Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Sent 16B, Recv 16B
+[2m2026-11-30T10:05:32.777397Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Aggregate stream for context 65568: 10 batches, simulated=true
+[2m2026-11-30T10:05:33.111585Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Received 9744 reports in 10 batches (276.577442ms)
+[2m2026-11-30T10:05:45.496094Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Timing breakdown:
+	HPKE Decrypt: 1.970579981s
+	Verify: 10.330348533s
+	Aggregate: 74.248709ms
+[2m2026-11-30T10:05:45.497651Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Aggregation: 9744 online clients (simulated: true)
+[2m2026-11-30T10:05:45.502747Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m 
+	Decrypt time: 5.07009ms
+	Wall-clock time: 12.667744152s
+[2m2026-11-30T10:05:45.502774Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Simulated round - returning dummy result
+[2m2026-11-30T10:05:45.502834Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Sent 1073B, Recv 81267255B

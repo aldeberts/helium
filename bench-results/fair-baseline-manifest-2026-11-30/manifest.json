@@ -1,0 +1,154 @@
+[
+  {
+    "label": "clients:100",
+    "clients": 100,
+    "capacity": 10,
+    "dropouts": 10,
+    "measurements": 1,
+    "bitwidth": 1
+  },
+  {
+    "label": "clients:1000",
+    "clients": 1000,
+    "capacity": 100,
+    "dropouts": 100,
+    "measurements": 1,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:0",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 0,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:10",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 10,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:50",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 50,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:100",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 100,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:200",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 200,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "dropout:256,measurements:32",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:1",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 1,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:8",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 8,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:128",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 128,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:512",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 512,
+    "bitwidth": 1
+  },
+  {
+    "label": "clients:100,warm32",
+    "clients": 100,
+    "capacity": 10,
+    "dropouts": 10,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "clients:1000,warm32",
+    "clients": 1000,
+    "capacity": 100,
+    "dropouts": 100,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:10pct:1",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 1,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:10pct:8",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 8,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:10pct:32",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 32,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:10pct:128",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 128,
+    "bitwidth": 1
+  },
+  {
+    "label": "measurements:10pct:512",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 512,
+    "bitwidth": 1
+  }
+]

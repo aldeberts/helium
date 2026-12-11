@@ -1,0 +1,12 @@
+{
+  "num_clients": 100000,
+  "threshold": 90000,
+  "dropouts": 10000,
+  "length": 32,
+  "prover": {
+    "type": "binary"
+  },
+  "aggregator_addr": "10.128.0.6:9000",
+  "decryptor_addr": "10.128.0.5:9001",
+  "db_path": "/tmp/heli-baseline-end-to-end-05/server.db"
+}

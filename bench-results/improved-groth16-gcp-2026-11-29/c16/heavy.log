@@ -1,0 +1,47 @@
+Heavy server listening on 0.0.0.0:9000
+Connected to light server at 10.128.0.4:57504
+Heavy registry preparation    mean    3584.77 ms  min    3584.77 ms  max    3584.77 ms  n=1
+Heavy registry CPU core-ms    mean    3577.49 ms  min    3577.49 ms  max    3577.49 ms  n=1
+Dropouts: 0
+Heavy aggregate + Groth16 prove mean   63345.30 ms  min    6030.63 ms  max  120659.98 ms  n=2
+Heavy prove CPU core-ms       mean  215299.52 ms  min   32937.48 ms  max  397661.56 ms  n=2
+Paillier ciphertext aggregation mean       1.40 ms  min       0.12 ms  max       2.68 ms  n=2
+Groth16 proof generation      mean   63186.36 ms  min    5800.09 ms  max  120572.63 ms  n=2
+Dropouts: 1
+Heavy aggregate + Groth16 prove mean    6062.04 ms  min    6032.97 ms  max    6091.11 ms  n=2
+Heavy prove CPU core-ms       mean   33457.65 ms  min   33406.19 ms  max   33509.11 ms  n=2
+Paillier ciphertext aggregation mean       0.16 ms  min       0.14 ms  max       0.18 ms  n=2
+Groth16 proof generation      mean    5829.97 ms  min    5797.93 ms  max    5862.01 ms  n=2
+Dropouts: 10
+Heavy aggregate + Groth16 prove mean    6148.03 ms  min    6135.86 ms  max    6160.19 ms  n=2
+Heavy prove CPU core-ms       mean   34135.94 ms  min   34089.81 ms  max   34182.08 ms  n=2
+Paillier ciphertext aggregation mean       0.97 ms  min       0.23 ms  max       1.70 ms  n=2
+Groth16 proof generation      mean    5918.14 ms  min    5907.52 ms  max    5928.75 ms  n=2
+Dropouts: 16
+Heavy aggregate + Groth16 prove mean    6162.47 ms  min    6160.71 ms  max    6164.22 ms  n=2
+Heavy prove CPU core-ms       mean   34258.08 ms  min   34241.26 ms  max   34274.90 ms  n=2
+Paillier ciphertext aggregation mean       0.26 ms  min       0.25 ms  max       0.26 ms  n=2
+Groth16 proof generation      mean    5928.10 ms  min    5923.96 ms  max    5932.24 ms  n=2
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench heavy --listen 0.0.0.0:9000"
+	User time (seconds): 636.32
+	System time (seconds): 2.05
+	Percent of CPU this job got: 288%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:41.30
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1777816
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 50
+	Minor (reclaiming a frame) page faults: 635217
+	Voluntary context switches: 10527
+	Involuntary context switches: 5288
+	Swaps: 0
+	File system inputs: 5824
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

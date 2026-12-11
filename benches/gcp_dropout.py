@@ -81,6 +81,14 @@ def start_instances(config):
     stopped = [name for name, status in statuses.items() if status == "TERMINATED"]
     if stopped:
         gcloud("compute", "instances", "start", *stopped, "--quiet", config=config)
+    for name in (config.heavy, config.light):
+        for _ in range(30):
+            ready = ssh(name, "true", config, capture=True, check=False)
+            if ready.returncode == 0:
+                break
+            time.sleep(5)
+        else:
+            raise RuntimeError(f"{name} did not become reachable over SSH")
 
 
 def create_instances(config):
@@ -235,7 +243,9 @@ def write_results(result, heavy_log, light_log, config, output_dir):
             "clients", "capacity", "dropouts", "measurements", "bitwidth", "server_work", "setup_only",
             "light_cpu_core_ms", "heavy_cpu_core_s", "server_communication_bytes",
             "light_wall_s", "heavy_wall_s",
-            "original_recovery_ms", "paillier_aggregation_ms", "paillier_decryption_ms",
+            "original_recovery_ms", "original_light_ms", "original_light_cpu_core_ms",
+            "original_server_communication_bytes_estimate",
+            "paillier_aggregation_ms", "paillier_decryption_ms",
             "snark_prove_s", "snark_verify_ms", "proof_bytes", "aggregate_ciphertext_bytes",
             "paillier_keygen_s", "snark_setup_s", "encryption_s", "merkle_s",
             "mask_ms", "report_aggregation_ms", "aggregate_decode_ms", "server_end_to_end_s",
@@ -257,8 +267,8 @@ def write_results(result, heavy_log, light_log, config, output_dir):
                 "clients": result["clients"],
                 "capacity": result["capacity"],
                 "dropouts": case["dropouts"],
-                "measurements": result["measurements"],
-                "bitwidth": result["bitwidth"],
+                "measurements": case.get("measurements", result["measurements"]),
+                "bitwidth": case.get("bitwidth", result["bitwidth"]),
                 "server_work": result["server_work"],
                 "setup_only": result["setup_only"],
                 "light_cpu_core_ms": case["light_round_cpu_nanos"] / 1e6,
@@ -267,6 +277,18 @@ def write_results(result, heavy_log, light_log, config, output_dir):
                 "light_wall_s": (case["light_verify_nanos"][0] + case["mask_nanos"]) / 1e9,
                 "heavy_wall_s": (case["heavy_prove_nanos"][0] + case["report_aggregation_nanos"] + case["aggregate_decode_nanos"]) / 1e9,
                 "original_recovery_ms": case["original_recovery_nanos"] / 1e6,
+                "original_light_ms": (
+                    case["original_light_nanos"] / 1e6
+                    if "original_light_nanos" in case else None
+                ),
+                "original_light_cpu_core_ms": (
+                    case["original_light_cpu_nanos"] / 1e6
+                    if "original_light_cpu_nanos" in case else None
+                ),
+                "original_server_communication_bytes_estimate":
+                    (case["original_request_bytes_estimate"] +
+                     case["protocol_response_bytes"])
+                    if "original_request_bytes_estimate" in case else None,
                 "paillier_aggregation_ms": statistics.mean(case["aggregation_nanos"]) / 1e6,
                 "paillier_decryption_ms": statistics.mean(case["decryption_nanos"]) / 1e6,
                 "snark_prove_s": statistics.mean(case["snark_prove_nanos"]) / 1e9,
@@ -315,9 +337,17 @@ def run_benchmark(config):
         raise ValueError("clients or capacity out of range")
     if not (1 <= config.measurements and 1 <= config.bitwidth <= 16):
         raise ValueError("measurements or bitwidth out of range")
-    counts = [] if config.setup_only else (config.dropouts or [0, config.capacity])
+    grid = getattr(config, "case_grid", [])
+    if grid and config.dropouts:
+        raise ValueError("use either --case-grid or --dropouts")
+    counts = [] if config.setup_only or grid else (config.dropouts or [0, config.capacity])
     if any(d < 0 or d > config.capacity for d in counts):
         raise ValueError("dropout count exceeds capacity")
+    if grid and any(len(case.split(":")) != 3 or
+                    not 0 <= int(case.split(":")[0]) <= config.capacity or
+                    int(case.split(":")[1]) < 1 or
+                    not 1 <= int(case.split(":")[2]) <= 16 for case in grid):
+        raise ValueError("invalid --case-grid entry")
     try:
         start_instances(config)
         ip = gcloud(
@@ -358,6 +388,8 @@ def run_benchmark(config):
         ]
         if counts:
             light_args.extend(["--dropouts", ",".join(map(str, counts))])
+        if grid:
+            light_args.extend(["--case-grid", ",".join(grid)])
         if config.server_work:
             light_args.append("--server-work")
         if config.setup_only:
@@ -446,6 +478,7 @@ def main():
     run.add_argument("--clients", type=int, default=100)
     run.add_argument("--capacity", type=int, default=4)
     run.add_argument("--dropouts", type=lambda value: [int(x) for x in value.split(",")], default=[])
+    run.add_argument("--case-grid", type=lambda value: value.split(","), default=[])
     run.add_argument("--prove-iterations", type=int, default=1)
     run.add_argument("--verify-iterations", type=int, default=20)
     run.add_argument("--measurements", type=int, default=1)

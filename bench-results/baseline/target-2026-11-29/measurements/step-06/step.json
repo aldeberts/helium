@@ -1,0 +1,14 @@
+{
+  "case": {
+    "phase": "target",
+    "label": "128 measurements",
+    "clients": 10000,
+    "dropouts": 1000,
+    "measurements": 128,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  "vm_wall_s": 116.40024499967694
+}

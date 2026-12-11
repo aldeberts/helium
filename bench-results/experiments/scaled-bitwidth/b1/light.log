@@ -1,0 +1,54 @@
+Light server: clients=10000, capacity=1, threshold=9999, Paillier=2048 bits
+Light key generation + SRS    mean    5326.00 ms  min    5326.00 ms  max    5326.00 ms  n=1
+Light setup CPU core-ms       mean   18822.46 ms  min   18822.46 ms  max   18822.46 ms  n=1
+Light encrypt + registry root mean   26942.84 ms  min   26942.84 ms  max   26942.84 ms  n=1
+Paillier key generation       mean      46.52 ms  min      46.52 ms  max      46.52 ms  n=1
+Groth16 parameter setup       mean    5278.48 ms  min    5278.48 ms  max    5278.48 ms  n=1
+Paillier client-key encryption mean   20875.84 ms  min   20875.84 ms  max   20875.84 ms  n=1
+Merkle registry construction  mean    6067.00 ms  min    6067.00 ms  max    6067.00 ms  n=1
+Light registration CPU core-ms mean   89504.80 ms  min   89504.80 ms  max   89504.80 ms  n=1
+Heavy registry preparation    mean    5230.92 ms  min    5230.92 ms  max    5230.92 ms  n=1
+Heavy registry CPU core-ms    mean    5227.27 ms  min    5227.27 ms  max    5227.27 ms  n=1
+Setup transfer + heavy ready  mean    5420.53 ms  min    5420.53 ms  max    5420.53 ms  n=1
+Proving key: 26430048 bytes
+Setup transfer: 31630346 bytes
+Additional serialized state: light 2377 bytes, heavy 31630274 bytes
+Stage durations exclude network; correction elapsed includes it. No client work.
+
+Dropouts: 1; Groth16 proof: 192 bytes; Paillier aggregate: 520 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean   24051.97 ms  min   24051.97 ms  max   24051.97 ms  n=1
+Heavy prove CPU core-ms       mean   79289.59 ms  min   79289.59 ms  max   79289.59 ms  n=1
+Paillier ciphertext aggregation mean       2.44 ms  min       2.44 ms  max       2.44 ms  n=1
+Groth16 proof generation      mean   24049.52 ms  min   24049.52 ms  max   24049.52 ms  n=1
+Light verify + Paillier decrypt mean      16.83 ms  min      16.83 ms  max      16.83 ms  n=1
+Light verify CPU core-ms      mean      20.04 ms  min      20.04 ms  max      20.04 ms  n=1
+Groth16 verification          mean      12.64 ms  min      12.64 ms  max      12.64 ms  n=1
+Paillier decryption           mean       4.19 ms  min       4.19 ms  max       4.19 ms  n=1
+Request to verified correction mean   24069.96 ms  min   24069.96 ms  max   24069.96 ms  n=1
+Heli request + mask response: 796 bytes; benchmark transport: 949 bytes
+
+BENCH_JSON {"clients":10000,"capacity":1,"threshold":9999,"measurements":1,"bitwidth":1,"server_work":true,"setup_only":false,"paillier_bits":2048,"proving_key_bytes":26430048,"light_setup_nanos":5325999207,"light_setup_cpu_nanos":18822458000,"paillier_keygen_nanos":46518233,"snark_setup_nanos":5278484311,"encryption_nanos":20875837146,"merkle_nanos":6067004717,"registration_nanos":26942841863,"registration_cpu_nanos":89504805000,"heavy_setup_nanos":5230915907,"heavy_setup_cpu_nanos":5227273000,"light_storage_bytes":2377,"heavy_storage_bytes":31630274,"setup_wire_bytes":31630346,"setup_extension_bytes":31630298,"done_wire_bytes":12,"total_wire_bytes":31631307,"total_extension_communication_bytes":31631094,"setup_round_trip_nanos":5420533329,"cases":[{"dropouts":1,"proof_bytes":192,"aggregate_ciphertext_bytes":520,"original_recovery_nanos":1635,"heavy_prove_nanos":[24051966044],"heavy_prove_cpu_nanos":[79289586000],"aggregation_nanos":[2442456],"snark_prove_nanos":[24049520736],"light_verify_nanos":[16829069],"light_verify_cpu_nanos":[20043000],"snark_verify_nanos":[12638840],"decryption_nanos":[4185547],"request_bytes":41,"response_bytes":804,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":748,"protocol_response_bytes":48,"mask_nanos":772981,"mask_cpu_nanos":171000,"report_aggregation_nanos":1915459,"report_aggregation_cpu_nanos":1917000,"aggregate_decode_nanos":800379,"aggregate_decode_cpu_nanos":625000,"server_round_nanos":24074338079,"light_round_cpu_nanos":20460000,"heavy_round_cpu_nanos":79292288000,"request_response_nanos":24053115079,"correction_nanos":24069958106}]}
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench light --connect 10.128.0.3:9000 --clients 10000 --capacity 1 --prove-iterations 1 --verify-iterations 1 --measurements 1 --bitwidth 1 --dropouts 1 --server-work"
+	User time (seconds): 108.21
+	System time (seconds): 0.26
+	Percent of CPU this job got: 175%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:01.82
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 269852
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 49
+	Minor (reclaiming a frame) page faults: 73309
+	Voluntary context switches: 292
+	Involuntary context switches: 808
+	Swaps: 0
+	File system inputs: 6048
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

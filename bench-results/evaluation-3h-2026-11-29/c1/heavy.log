@@ -1,0 +1,32 @@
+Heavy server listening on 0.0.0.0:9000
+Connected to light server at 10.128.0.4:42234
+Heavy registry preparation    mean    3580.20 ms  min    3580.20 ms  max    3580.20 ms  n=1
+Heavy registry CPU core-ms    mean    3572.22 ms  min    3572.22 ms  max    3572.22 ms  n=1
+Dropouts: 1
+Heavy aggregate + Groth16 prove mean    2565.12 ms  min     295.57 ms  max    4834.67 ms  n=2
+Heavy prove CPU core-ms       mean    9292.52 ms  min    1987.07 ms  max   16597.97 ms  n=2
+Paillier ciphertext aggregation mean       1.28 ms  min       0.17 ms  max       2.39 ms  n=2
+Groth16 proof generation      mean    2560.39 ms  min     292.25 ms  max    4828.53 ms  n=2
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench heavy --listen 0.0.0.0:9000"
+	User time (seconds): 22.12
+	System time (seconds): 0.10
+	Percent of CPU this job got: 57%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:38.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 62352
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 43
+	Minor (reclaiming a frame) page faults: 18131
+	Voluntary context switches: 1289
+	Involuntary context switches: 1049
+	Swaps: 0
+	File system inputs: 5832
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

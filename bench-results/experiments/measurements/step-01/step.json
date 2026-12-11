@@ -1,0 +1,15 @@
+{
+  "case": {
+    "phase": "pilot",
+    "label": "small registry",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": 0,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  "status": "complete",
+  "vm_wall_s": 154.9249460422434
+}

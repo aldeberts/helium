@@ -1,0 +1,93 @@
+Light server: clients=10000, capacity=16, threshold=9984, Paillier=2048 bits
+Light key generation + SRS    mean   24380.75 ms  min   24380.75 ms  max   24380.75 ms  n=1
+Light setup CPU core-ms       mean   76861.37 ms  min   76861.37 ms  max   76861.37 ms  n=1
+Light encrypt + registry root mean   24405.64 ms  min   24405.64 ms  max   24405.64 ms  n=1
+Paillier key generation       mean      78.00 ms  min      78.00 ms  max      78.00 ms  n=1
+Groth16 parameter setup       mean   24301.79 ms  min   24301.79 ms  max   24301.79 ms  n=1
+Paillier client-key encryption mean   20797.64 ms  min   20797.64 ms  max   20797.64 ms  n=1
+Merkle registry construction  mean    3608.00 ms  min    3608.00 ms  max    3608.00 ms  n=1
+Light registration CPU core-ms mean   86727.77 ms  min   86727.77 ms  max   86727.77 ms  n=1
+Heavy registry preparation    mean    3584.77 ms  min    3584.77 ms  max    3584.77 ms  n=1
+Heavy registry CPU core-ms    mean    3577.49 ms  min    3577.49 ms  max    3577.49 ms  n=1
+Setup transfer + heavy ready  mean    4344.72 ms  min    4344.72 ms  max    4344.72 ms  n=1
+Proving key: 108406896 bytes
+Setup transfer: 113607183 bytes
+Additional serialized state: light 1705 bytes, heavy 113607111 bytes
+Stage durations exclude network; correction elapsed includes it. No client work.
+
+Dropouts: 0; Groth16 proof: 192 bytes; Paillier aggregate: 9 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean   63345.30 ms  min    6030.63 ms  max  120659.98 ms  n=2
+Heavy prove CPU core-ms       mean  215299.52 ms  min   32937.48 ms  max  397661.56 ms  n=2
+Paillier ciphertext aggregation mean       1.40 ms  min       0.12 ms  max       2.68 ms  n=2
+Groth16 proof generation      mean   63186.36 ms  min    5800.09 ms  max  120572.63 ms  n=2
+Light verify + Paillier decrypt mean       7.65 ms  min       6.90 ms  max      13.75 ms  n=10
+Light verify CPU core-ms      mean       7.70 ms  min       6.90 ms  max      14.22 ms  n=10
+Groth16 verification          mean       3.49 ms  min       2.76 ms  max       9.58 ms  n=10
+Paillier decryption           mean       4.16 ms  min       4.14 ms  max       4.20 ms  n=10
+Request to verified correction mean  126705.09 ms  min  126705.09 ms  max  126705.09 ms  n=1
+Heli request + mask response: 285 bytes; benchmark transport: 470 bytes
+
+Dropouts: 1; Groth16 proof: 192 bytes; Paillier aggregate: 520 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean    6062.04 ms  min    6032.97 ms  max    6091.11 ms  n=2
+Heavy prove CPU core-ms       mean   33457.65 ms  min   33406.19 ms  max   33509.11 ms  n=2
+Paillier ciphertext aggregation mean       0.16 ms  min       0.14 ms  max       0.18 ms  n=2
+Groth16 proof generation      mean    5829.97 ms  min    5797.93 ms  max    5862.01 ms  n=2
+Light verify + Paillier decrypt mean      10.23 ms  min      10.07 ms  max      11.14 ms  n=10
+Light verify CPU core-ms      mean      10.16 ms  min      10.07 ms  max      10.36 ms  n=10
+Groth16 verification          mean       5.97 ms  min       5.91 ms  max       6.06 ms  n=10
+Paillier decryption           mean       4.26 ms  min       4.14 ms  max       5.08 ms  n=10
+Request to verified correction mean   12136.20 ms  min   12136.20 ms  max   12136.20 ms  n=1
+Heli request + mask response: 796 bytes; benchmark transport: 981 bytes
+
+Dropouts: 10; Groth16 proof: 192 bytes; Paillier aggregate: 520 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean    6148.03 ms  min    6135.86 ms  max    6160.19 ms  n=2
+Heavy prove CPU core-ms       mean   34135.94 ms  min   34089.81 ms  max   34182.08 ms  n=2
+Paillier ciphertext aggregation mean       0.97 ms  min       0.23 ms  max       1.70 ms  n=2
+Groth16 proof generation      mean    5918.14 ms  min    5907.52 ms  max    5928.75 ms  n=2
+Light verify + Paillier decrypt mean      10.24 ms  min      10.10 ms  max      10.57 ms  n=10
+Light verify CPU core-ms      mean      10.24 ms  min      10.10 ms  max      10.57 ms  n=10
+Groth16 verification          mean       6.04 ms  min       5.94 ms  max       6.27 ms  n=10
+Paillier decryption           mean       4.19 ms  min       4.14 ms  max       4.29 ms  n=10
+Request to verified correction mean   12307.43 ms  min   12307.43 ms  max   12307.43 ms  n=1
+Heli request + mask response: 796 bytes; benchmark transport: 981 bytes
+
+Dropouts: 16; Groth16 proof: 192 bytes; Paillier aggregate: 520 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean    6162.47 ms  min    6160.71 ms  max    6164.22 ms  n=2
+Heavy prove CPU core-ms       mean   34258.08 ms  min   34241.26 ms  max   34274.90 ms  n=2
+Paillier ciphertext aggregation mean       0.26 ms  min       0.25 ms  max       0.26 ms  n=2
+Groth16 proof generation      mean    5928.10 ms  min    5923.96 ms  max    5932.24 ms  n=2
+Light verify + Paillier decrypt mean      10.13 ms  min      10.05 ms  max      10.22 ms  n=10
+Light verify CPU core-ms      mean      10.13 ms  min      10.05 ms  max      10.23 ms  n=10
+Groth16 verification          mean       5.95 ms  min       5.89 ms  max       6.02 ms  n=10
+Paillier decryption           mean       4.17 ms  min       4.15 ms  max       4.22 ms  n=10
+Request to verified correction mean   12336.03 ms  min   12336.03 ms  max   12336.03 ms  n=1
+Heli request + mask response: 796 bytes; benchmark transport: 981 bytes
+
+BENCH_JSON {"clients":10000,"capacity":16,"threshold":9984,"measurements":1,"bitwidth":1,"server_work":false,"setup_only":false,"paillier_bits":2048,"proving_key_bytes":108406896,"light_setup_nanos":24380745045,"light_setup_cpu_nanos":76861368000,"paillier_keygen_nanos":77997921,"snark_setup_nanos":24301789958,"encryption_nanos":20797641376,"merkle_nanos":3608003106,"registration_nanos":24405644482,"registration_cpu_nanos":86727771000,"heavy_setup_nanos":3584766576,"heavy_setup_cpu_nanos":3577490000,"light_storage_bytes":1705,"heavy_storage_bytes":113607111,"setup_wire_bytes":113607183,"setup_extension_bytes":113607135,"done_wire_bytes":12,"total_wire_bytes":113610608,"total_extension_communication_bytes":113609808,"setup_round_trip_nanos":4344718026,"cases":[{"dropouts":0,"proof_bytes":192,"aggregate_ciphertext_bytes":9,"original_recovery_nanos":422,"heavy_prove_nanos":[120659977875,6030627434],"heavy_prove_cpu_nanos":[397661561000,32937484000],"aggregation_nanos":[2677821,121421],"snark_prove_nanos":[120572631253,5800085187],"light_verify_nanos":[13751945,7032902,6976256,6971666,6981862,6997861,6935692,6946493,6903745,6987430],"light_verify_cpu_nanos":[14220000,7034000,6978000,6972000,6983000,6999000,6936000,6947000,6904000,6989000],"snark_verify_nanos":[9581144,2876912,2833572,2817274,2813653,2851314,2777914,2761916,2756045,2788733],"decryption_nanos":[4166154,4152462,4140426,4152664,4167022,4144897,4156579,4183549,4146683,4197441],"request_bytes":41,"response_bytes":325,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":237,"protocol_response_bytes":48,"mask_nanos":815235,"mask_cpu_nanos":155000,"report_aggregation_nanos":0,"report_aggregation_cpu_nanos":0,"aggregate_decode_nanos":0,"aggregate_decode_cpu_nanos":0,"server_round_nanos":126707782824,"light_round_cpu_nanos":14662000,"heavy_round_cpu_nanos":430599969000,"request_response_nanos":126691323040,"correction_nanos":126705091289},{"dropouts":1,"proof_bytes":192,"aggregate_ciphertext_bytes":520,"original_recovery_nanos":698,"heavy_prove_nanos":[6091108570,6032965909],"heavy_prove_cpu_nanos":[33509111000,33406186000],"aggregation_nanos":[143662,178137],"snark_prove_nanos":[5862009406,5797930443],"light_verify_nanos":[11140752,10236922,10159330,10158243,10146181,10128679,10112395,10112305,10070070,10065617],"light_verify_cpu_nanos":[10355000,10240000,10160000,10159000,10147000,10130000,10113000,10112000,10070000,10066000],"snark_verify_nanos":[6050913,6062075,5990302,5949755,5981779,5974879,5943743,5969183,5907918,5914952],"decryption_nanos":[5084463,4171162,4166250,4206357,4162716,4151717,4167279,4141442,4160777,4149230],"request_bytes":41,"response_bytes":836,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":748,"protocol_response_bytes":48,"mask_nanos":62878,"mask_cpu_nanos":65000,"report_aggregation_nanos":0,"report_aggregation_cpu_nanos":0,"aggregate_decode_nanos":0,"aggregate_decode_cpu_nanos":0,"server_round_nanos":12137263285,"light_round_cpu_nanos":10630000,"heavy_round_cpu_nanos":66916149000,"request_response_nanos":12125046934,"correction_nanos":12136199528},{"dropouts":10,"proof_bytes":192,"aggregate_ciphertext_bytes":520,"original_recovery_nanos":620,"heavy_prove_nanos":[6135861374,6160194489],"heavy_prove_cpu_nanos":[34089808000,34182079000],"aggregation_nanos":[1702031,228014],"snark_prove_nanos":[5907519842,5928750948],"light_verify_nanos":[10341793,10569320,10187143,10198713,10181600,10096161,10099695,10264820,10238496,10198691],"light_verify_cpu_nanos":[10349000,10572000,10188000,10200000,10183000,10097000,10100000,10267000,10240000,10199000],"snark_verify_nanos":[6152417,6270223,6019818,6003520,5985538,5951457,5944723,6030252,6041740,6002045],"decryption_nanos":[4184620,4293436,4163861,4193526,4193533,4142909,4153341,4231058,4194615,4194260],"request_bytes":41,"response_bytes":836,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":748,"protocol_response_bytes":48,"mask_nanos":73047,"mask_cpu_nanos":74000,"report_aggregation_nanos":0,"report_aggregation_cpu_nanos":0,"aggregate_decode_nanos":0,"aggregate_decode_cpu_nanos":0,"server_round_nanos":12308521744,"light_round_cpu_nanos":10659000,"heavy_round_cpu_nanos":68272738000,"request_response_nanos":12297069243,"correction_nanos":12307431786},{"dropouts":16,"proof_bytes":192,"aggregate_ciphertext_bytes":520,"original_recovery_nanos":843,"heavy_prove_nanos":[6160707352,6164223953],"heavy_prove_cpu_nanos":[34274902000,34241260000],"aggregation_nanos":[253013,264113],"snark_prove_nanos":[5923961592,5932242284],"light_verify_nanos":[10224627,10154031,10094139,10143150,10155289,10058028,10114013,10179733,10054427,10077384],"light_verify_cpu_nanos":[10229000,10156000,10095000,10144000,10156000,10058000,10115000,10181000,10054000,10078000],"snark_verify_nanos":[6024528,5993998,5932228,5983100,6003852,5898938,5889981,6009558,5905884,5903756],"decryption_nanos":[4196726,4157625,4160241,4158415,4149717,4157909,4222427,4168750,4147228,4172146],"request_bytes":41,"response_bytes":836,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":748,"protocol_response_bytes":48,"mask_nanos":100147,"mask_cpu_nanos":101000,"report_aggregation_nanos":0,"report_aggregation_cpu_nanos":0,"aggregate_decode_nanos":0,"aggregate_decode_cpu_nanos":0,"server_round_nanos":12337036814,"light_round_cpu_nanos":10549000,"heavy_round_cpu_nanos":68516913000,"request_response_nanos":12325792316,"correction_nanos":12336029863}]}
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench light --connect 10.128.0.3:9000 --clients 10000 --capacity 16 --prove-iterations 2 --verify-iterations 10 --measurements 1 --bitwidth 1 --dropouts 0,1,10,16"
+	User time (seconds): 163.30
+	System time (seconds): 1.18
+	Percent of CPU this job got: 75%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:37.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1659024
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 51
+	Minor (reclaiming a frame) page faults: 477417
+	Voluntary context switches: 368
+	Involuntary context switches: 965
+	Swaps: 0
+	File system inputs: 6272
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

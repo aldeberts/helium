@@ -1,0 +1,101 @@
+[
+  {
+    "phase": "pilot",
+    "label": "100 clients",
+    "clients": 100,
+    "dropouts": 0,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "pilot",
+    "label": "1,000 clients",
+    "clients": 1000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "0%",
+    "clients": 10000,
+    "dropouts": 0,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "0.1%",
+    "clients": 10000,
+    "dropouts": 10,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "0.5%",
+    "clients": 10000,
+    "dropouts": 50,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "1%",
+    "clients": 10000,
+    "dropouts": 100,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "2%",
+    "clients": 10000,
+    "dropouts": 200,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "5%",
+    "clients": 10000,
+    "dropouts": 500,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  {
+    "phase": "target",
+    "label": "10%",
+    "clients": 10000,
+    "dropouts": 1000,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  }
+]

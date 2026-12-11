@@ -1,0 +1,5 @@
+[
+  {"label": "clients:200,warm32", "clients": 200, "capacity": 20, "dropouts": 20, "measurements": 32, "bitwidth": 1},
+  {"label": "clients:500,warm32", "clients": 500, "capacity": 50, "dropouts": 50, "measurements": 32, "bitwidth": 1},
+  {"label": "clients:2000,warm32", "clients": 2000, "capacity": 200, "dropouts": 200, "measurements": 32, "bitwidth": 1}
+]

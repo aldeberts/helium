@@ -1,0 +1,79 @@
+[
+  {
+    "phase": "pilot",
+    "label": "small registry",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 1",
+    "clients": 10000,
+    "capacity": 1,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 4",
+    "clients": 10000,
+    "capacity": 4,
+    "dropouts": 4,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 16",
+    "clients": 10000,
+    "capacity": 16,
+    "dropouts": 16,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 64",
+    "clients": 10000,
+    "capacity": 64,
+    "dropouts": 64,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 256",
+    "clients": 10000,
+    "capacity": 256,
+    "dropouts": 256,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "capacity 1024",
+    "clients": 10000,
+    "capacity": 1024,
+    "dropouts": 1024,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "case": {
+    "phase": "target",
+    "label": "1,000 clients",
+    "clients": 1000,
+    "capacity": 100,
+    "dropouts": 100,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": false,
+    "setup_only": false
+  },
+  "status": "complete",
+  "vm_wall_s": 2440.703948332928
+}

@@ -1,0 +1,15 @@
+{
+  "case": {
+    "phase": "matched",
+    "label": "clients:100,warm32",
+    "clients": 100,
+    "dropouts": 10,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [],
+    "capacity": 10
+  },
+  "vm_wall_s": 62.86276604095474
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "phase": "matched",
+    "label": "clients:200,warm32",
+    "clients": 200,
+    "dropouts": 20,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [],
+    "capacity": 20
+  },
+  {
+    "phase": "matched",
+    "label": "clients:500,warm32",
+    "clients": 500,
+    "dropouts": 50,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [],
+    "capacity": 50
+  },
+  {
+    "phase": "matched",
+    "label": "clients:2000,warm32",
+    "clients": 2000,
+    "dropouts": 200,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [],
+    "capacity": 200
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "case": {
+    "phase": "pilot",
+    "label": "1,000 clients",
+    "clients": 1000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  "vm_wall_s": 55.846733666956425
+}

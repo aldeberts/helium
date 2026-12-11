@@ -1,0 +1,15 @@
+{
+  "case": {
+    "phase": "matched",
+    "label": "measurements:10pct:128",
+    "clients": 10000,
+    "dropouts": 1000,
+    "measurements": 128,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [],
+    "capacity": 1000
+  },
+  "vm_wall_s": 108.53827004181221
+}

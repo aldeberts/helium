@@ -1,0 +1,57 @@
+[
+  {
+    "phase": "pilot",
+    "label": "small server round",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  {
+    "phase": "pilot",
+    "label": "measurement width",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": 1,
+    "measurements": 32,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "1,000 clients",
+    "clients": 1000,
+    "capacity": 100,
+    "dropouts": 100,
+    "measurements": 32,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "10,000 clients",
+    "clients": 10000,
+    "capacity": 1000,
+    "dropouts": 1000,
+    "measurements": 32,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  {
+    "phase": "target",
+    "label": "100,000 clients",
+    "clients": 100000,
+    "capacity": 10000,
+    "dropouts": 10000,
+    "measurements": 32,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  }
+]

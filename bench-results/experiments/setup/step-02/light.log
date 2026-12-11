@@ -1,0 +1,41 @@
+Light server: clients=1000, capacity=1, threshold=999, Paillier=2048 bits
+Light key generation + SRS    mean    5213.50 ms  min    5213.50 ms  max    5213.50 ms  n=1
+Light setup CPU core-ms       mean   18381.47 ms  min   18381.47 ms  max   18381.47 ms  n=1
+Light encrypt + registry root mean    2640.21 ms  min    2640.21 ms  max    2640.21 ms  n=1
+Paillier key generation       mean      50.87 ms  min      50.87 ms  max      50.87 ms  n=1
+Groth16 parameter setup       mean    5161.49 ms  min    5161.49 ms  max    5161.49 ms  n=1
+Paillier client-key encryption mean    2088.73 ms  min    2088.73 ms  max    2088.73 ms  n=1
+Merkle registry construction  mean     551.48 ms  min     551.48 ms  max     551.48 ms  n=1
+Light registration CPU core-ms mean    8879.14 ms  min    8879.14 ms  max    8879.14 ms  n=1
+Heavy registry preparation    mean     561.02 ms  min     561.02 ms  max     561.02 ms  n=1
+Heavy registry CPU core-ms    mean     554.04 ms  min     554.04 ms  max     554.04 ms  n=1
+Setup transfer + heavy ready  mean     698.69 ms  min     698.69 ms  max     698.69 ms  n=1
+Proving key: 25908768 bytes
+Setup transfer: 26429106 bytes
+Additional serialized state: light 2377 bytes, heavy 26429034 bytes
+Stage durations exclude network; correction elapsed includes it. No client work.
+
+BENCH_JSON {"clients":1000,"capacity":1,"threshold":999,"measurements":1,"bitwidth":1,"server_work":false,"setup_only":true,"paillier_bits":2048,"proving_key_bytes":25908768,"light_setup_nanos":5213503391,"light_setup_cpu_nanos":18381474000,"paillier_keygen_nanos":50869772,"snark_setup_nanos":5161486677,"encryption_nanos":2088731001,"merkle_nanos":551483694,"registration_nanos":2640214695,"registration_cpu_nanos":8879135000,"heavy_setup_nanos":561024852,"heavy_setup_cpu_nanos":554038000,"light_storage_bytes":2377,"heavy_storage_bytes":26429034,"setup_wire_bytes":26429106,"setup_extension_bytes":26429058,"done_wire_bytes":12,"total_wire_bytes":26429118,"total_extension_communication_bytes":26429058,"setup_round_trip_nanos":698694536,"cases":[]}
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench light --connect 10.128.0.3:9000 --clients 1000 --capacity 1 --prove-iterations 1 --verify-iterations 1 --measurements 1 --bitwidth 1 --setup-only"
+	User time (seconds): 27.12
+	System time (seconds): 0.21
+	Percent of CPU this job got: 317%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 266892
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 46
+	Minor (reclaiming a frame) page faults: 72475
+	Voluntary context switches: 293
+	Involuntary context switches: 240
+	Swaps: 0
+	File system inputs: 6256
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

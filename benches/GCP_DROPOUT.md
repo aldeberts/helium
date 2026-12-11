@@ -34,6 +34,17 @@ For `measurements`, `bitwidth`, and `end-to-end`, `--server-work` enables a serv
 
 Run `prepare` again after changing the benchmark source before executing a sweep. Planning does not require preparation.
 
+For a fixed client count and circuit capacity, `run --case-grid` accepts
+`dropouts:measurements:bitwidth` entries. It reuses the same setup and prover
+for all entries, so only the first proof is cold. For example,
+`--case-grid 0:32:1,10:32:1,10:128:1,10:1:8` evaluates four server rounds.
+The JSON records measurements and bitwidth for every case; the CSV uses
+those per-case values. Each case also measures the original Heli
+light-side PRF recovery plus aggregation-only mask on the
+same VM. `original_server_communication_bytes_estimate` models the
+original packed dropout-list request and actual mask-response size.
+These baseline values do not include client ingestion or proof validation.
+
 Run these commands from the repository root. `create` provisions and then stops the VMs. `prepare` starts them, copies the current working tree, installs Rust and build dependencies, compiles the benchmark, and stops them. Only `run` executes a benchmark; it saves raw logs, `result.json`, and `cases.csv` locally and stops both VMs even if a command fails.
 
 ```bash

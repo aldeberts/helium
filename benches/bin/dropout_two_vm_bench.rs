@@ -51,6 +51,9 @@ enum Role {
         /// Comma-separated dropout counts; defaults to zero and capacity.
         #[arg(long, value_delimiter = ',')]
         dropouts: Vec<usize>,
+        /// Comma-separated dropout:measurement:bitwidth cases in one setup.
+        #[arg(long, value_delimiter = ',')]
+        case_grid: Vec<String>,
         #[arg(long, default_value_t = 1)]
         prove_iterations: usize,
         #[arg(long, default_value_t = 20)]
@@ -112,9 +115,14 @@ enum Wire {
 #[derive(Serialize)]
 struct CaseResult {
     dropouts: usize,
+    measurements: usize,
+    bitwidth: u32,
     proof_bytes: u64,
     aggregate_ciphertext_bytes: u64,
     original_recovery_nanos: u64,
+    original_light_nanos: u64,
+    original_light_cpu_nanos: u64,
+    original_request_bytes_estimate: u64,
     heavy_prove_nanos: Vec<u64>,
     heavy_prove_cpu_nanos: Vec<u64>,
     aggregation_nanos: Vec<u64>,
@@ -376,6 +384,7 @@ fn run_light(
     clients: usize,
     capacity: usize,
     dropouts: Vec<usize>,
+    case_grid: Vec<String>,
     prove_iterations: usize,
     verify_iterations: usize,
     measurements: usize,
@@ -396,19 +405,31 @@ fn run_light(
         prove_iterations > 0 && verify_iterations > 0,
         "iterations must be positive"
     );
-    let counts = if setup_only {
+    ensure!(case_grid.is_empty() || dropouts.is_empty(), "use either --case-grid or --dropouts");
+    let cases_to_run = if setup_only {
         Vec::new()
-    } else if dropouts.is_empty() {
-        let mut result = vec![0, capacity];
-        result.dedup();
-        result
+    } else if !case_grid.is_empty() {
+        case_grid.iter().map(|case| {
+            let parts = case.split(':').collect::<Vec<_>>();
+            ensure!(parts.len() == 3, "case must be dropout:measurement:bitwidth");
+            let count = parts[0].parse::<usize>()?;
+            let dimensions = parts[1].parse::<usize>()?;
+            let bits = parts[2].parse::<u32>()?;
+            ensure!(count <= capacity && dimensions > 0 && (1..=16).contains(&bits),
+                    "invalid case-grid parameters");
+            Ok((count, dimensions, bits))
+        }).collect::<Result<Vec<_>>>()?
     } else {
-        dropouts
+        let counts = if dropouts.is_empty() {
+            let mut result = vec![0, capacity];
+            result.dedup();
+            result
+        } else {
+            dropouts
+        };
+        ensure!(counts.iter().all(|&d| d <= capacity), "dropout count exceeds capacity");
+        counts.into_iter().map(|count| (count, measurements, bitwidth)).collect()
     };
-    ensure!(
-        counts.iter().all(|&d| d <= capacity),
-        "dropout count exceeds capacity"
-    );
     let threshold = clients - capacity;
     println!(
         "Light server: clients={clients}, capacity={capacity}, threshold={threshold}, Paillier={PAILLIER_MODULUS_BITS} bits"
@@ -505,10 +526,10 @@ fn run_light(
         "Additional serialized state: light {light_storage_bytes} bytes, heavy {heavy_storage_bytes} bytes"
     );
     println!("Stage durations exclude network; correction elapsed includes it. No client work.\n");
-    let mut cases = Vec::with_capacity(counts.len());
+    let mut cases = Vec::with_capacity(cases_to_run.len());
     let mut total_wire_bytes = setup_wire_bytes;
     let mut total_extension_communication_bytes = setup_extension_bytes;
-    for count in counts {
+    for (count, measurements, bitwidth) in cases_to_run {
         let expected = keys[..count]
             .iter()
             .fold(Scalar::ZERO, |sum, (_, key)| sum + key);
@@ -519,6 +540,25 @@ fn run_light(
             original_sum == expected,
             "original PRF recovery differs from registered keys"
         );
+        // Original Heli's decryptor evaluates the dropout PRF and then the
+        // same aggregation-only mask. Measure that path separately from the
+        // extension's proof verification on this light VM.
+        let ((original_round_sum, original_mask), original_light_nanos,
+            original_light_cpu_nanos) = measured(|| {
+            let dropout_sum = original_prf.batch_evaluate(black_box(&indices));
+            let online_key = all_key - dropout_sum;
+            let mask = (0..measurements).into_par_iter()
+                .map(|index| KHPRF::evaluate_context(&online_key, 0, index))
+                .collect::<Vec<_>>();
+            Ok((dropout_sum, mask))
+        })?;
+        ensure!(original_round_sum == expected && original_mask.len() == measurements,
+                "original Heli baseline mismatch");
+        // Original Heli uses a four-byte frame and bincode's fixed-size
+        // encoding of its DecryptMaskRequest. The original packed client IDs
+        // use three bytes each; this estimate excludes transport overhead.
+        let original_request_bytes_estimate = 4 + 4 + 4 + 4 + 8
+            + u64::try_from(count)? * 3 + 1 + 8;
         let round_cpu_start = process_cpu_nanos()?;
         let round_start = Instant::now();
         let request_bytes = send(
@@ -624,9 +664,14 @@ fn run_light(
         println!();
         cases.push(CaseResult {
             dropouts: count,
+            measurements,
+            bitwidth,
             proof_bytes,
             aggregate_ciphertext_bytes,
             original_recovery_nanos,
+            original_light_nanos,
+            original_light_cpu_nanos,
+            original_request_bytes_estimate,
             heavy_prove_nanos: prove_nanos,
             heavy_prove_cpu_nanos: prove_cpu_nanos,
             aggregation_nanos,
@@ -700,6 +745,7 @@ fn main() -> Result<()> {
             clients,
             capacity,
             dropouts,
+            case_grid,
             prove_iterations,
             verify_iterations,
             measurements,
@@ -711,6 +757,7 @@ fn main() -> Result<()> {
             clients,
             capacity,
             dropouts,
+            case_grid,
             prove_iterations,
             verify_iterations,
             measurements,

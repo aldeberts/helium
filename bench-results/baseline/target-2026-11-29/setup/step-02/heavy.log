@@ -1,0 +1,6 @@
+[2m2026-11-30T06:02:12.667954Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Aggregator listening on 10.128.0.6:9000
+[2m2026-11-30T06:02:29.007811Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Simulated setup: computed 1000 key commitments in 7.669857667s
+[2m2026-11-30T06:02:29.019332Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Serialized 1000 key commitments in 11.419609ms
+[2m2026-11-30T06:02:29.020406Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Wrote key commitments to DB in 1.043792ms
+[2m2026-11-30T06:02:29.020463Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Setup complete: 1000 key commitments in 7.68251482s
+[2m2026-11-30T06:02:29.020470Z[0m [32m INFO[0m [2mheli::system::aggregator[0m[2m:[0m Sent 16B, Recv 16B

@@ -1,0 +1,15 @@
+{
+  "case": {
+    "phase": "pilot",
+    "label": "measurement width",
+    "clients": 100,
+    "capacity": 1,
+    "dropouts": 1,
+    "measurements": 32,
+    "bitwidth": 1,
+    "server_work": true,
+    "setup_only": false
+  },
+  "status": "complete",
+  "vm_wall_s": 146.1022350001149
+}

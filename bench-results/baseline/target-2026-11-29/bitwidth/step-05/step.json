@@ -1,0 +1,14 @@
+{
+  "case": {
+    "phase": "target",
+    "label": "4 bits",
+    "clients": 10000,
+    "dropouts": 1000,
+    "measurements": 1,
+    "bitwidth": 4,
+    "setup_only": false,
+    "supported": true,
+    "sources": []
+  },
+  "vm_wall_s": 58.43752729194239
+}

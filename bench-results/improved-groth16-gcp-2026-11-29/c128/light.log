@@ -1,0 +1,54 @@
+Light server: clients=10000, capacity=128, threshold=9872, Paillier=2048 bits
+Light key generation + SRS    mean  164415.40 ms  min  164415.40 ms  max  164415.40 ms  n=1
+Light setup CPU core-ms       mean  521123.39 ms  min  521123.39 ms  max  521123.39 ms  n=1
+Light encrypt + registry root mean   23701.08 ms  min   23701.08 ms  max   23701.08 ms  n=1
+Paillier key generation       mean      63.92 ms  min      63.92 ms  max      63.92 ms  n=1
+Groth16 parameter setup       mean  164350.81 ms  min  164350.81 ms  max  164350.81 ms  n=1
+Paillier client-key encryption mean   20560.92 ms  min   20560.92 ms  max   20560.92 ms  n=1
+Merkle registry construction  mean    3140.16 ms  min    3140.16 ms  max    3140.16 ms  n=1
+Light registration CPU core-ms mean   85342.68 ms  min   85342.68 ms  max   85342.68 ms  n=1
+Heavy registry preparation    mean    3122.34 ms  min    3122.34 ms  max    3122.34 ms  n=1
+Heavy registry CPU core-ms    mean    3117.08 ms  min    3117.08 ms  max    3117.08 ms  n=1
+Setup transfer + heavy ready  mean    6280.11 ms  min    6280.11 ms  max    6280.11 ms  n=1
+Proving key: 878803824 bytes
+Setup transfer: 884004122 bytes
+Additional serialized state: light 1705 bytes, heavy 884004050 bytes
+Stage durations exclude network; correction elapsed includes it. No client work.
+
+Dropouts: 128; Groth16 proof: 192 bytes; Paillier aggregate: 520 bytes
+Original PRF key recovery     mean       0.00 ms  min       0.00 ms  max       0.00 ms  n=1
+Heavy aggregate + Groth16 prove mean  464626.17 ms  min   36512.97 ms  max  892739.36 ms  n=2
+Heavy prove CPU core-ms       mean 1532857.65 ms  min  227266.14 ms  max 2838449.15 ms  n=2
+Paillier ciphertext aggregation mean       5.60 ms  min       2.63 ms  max       8.56 ms  n=2
+Groth16 proof generation      mean  463796.37 ms  min   35307.07 ms  max  892285.67 ms  n=2
+Light verify + Paillier decrypt mean      10.56 ms  min       9.43 ms  max      17.99 ms  n=10
+Light verify CPU core-ms      mean      10.62 ms  min       9.43 ms  max      18.51 ms  n=10
+Groth16 verification          mean       6.73 ms  min       5.67 ms  max      13.65 ms  n=10
+Paillier decryption           mean       3.84 ms  min       3.76 ms  max       4.34 ms  n=10
+Request to verified correction mean  929271.09 ms  min  929271.09 ms  max  929271.09 ms  n=1
+Heli request + mask response: 796 bytes; benchmark transport: 981 bytes
+
+BENCH_JSON {"clients":10000,"capacity":128,"threshold":9872,"measurements":1,"bitwidth":1,"server_work":false,"setup_only":false,"paillier_bits":2048,"proving_key_bytes":878803824,"light_setup_nanos":164415404954,"light_setup_cpu_nanos":521123390000,"paillier_keygen_nanos":63920095,"snark_setup_nanos":164350807776,"encryption_nanos":20560918016,"merkle_nanos":3140162634,"registration_nanos":23701080650,"registration_cpu_nanos":85342680000,"heavy_setup_nanos":3122335756,"heavy_setup_cpu_nanos":3117078000,"light_storage_bytes":1705,"heavy_storage_bytes":884004050,"setup_wire_bytes":884004122,"setup_extension_bytes":884004074,"done_wire_bytes":12,"total_wire_bytes":884005115,"total_extension_communication_bytes":884004870,"setup_round_trip_nanos":6280106644,"cases":[{"dropouts":128,"proof_bytes":192,"aggregate_ciphertext_bytes":520,"original_recovery_nanos":2547,"heavy_prove_nanos":[892739357680,36512974103],"heavy_prove_cpu_nanos":[2838449150000,227266143000],"aggregation_nanos":[2627848,8563408],"snark_prove_nanos":[892285673322,35307065777],"light_verify_nanos":[17988285,9739964,9471448,10634401,9660444,9543643,9429371,9675691,9754707,9732163],"light_verify_cpu_nanos":[18509000,9741000,9472000,10635000,9661000,9544000,9430000,9676000,9757000,9734000],"snark_verify_nanos":[13649209,5944123,5696749,6854123,5885551,5768083,5667612,5907276,5949606,5937517],"decryption_nanos":[4335304,3793308,3773157,3779383,3773957,3774645,3760843,3767495,3803039,3792032],"request_bytes":41,"response_bytes":836,"mask_wire_bytes":52,"completion_wire_bytes":52,"protocol_request_bytes":748,"protocol_response_bytes":48,"mask_nanos":535765,"mask_cpu_nanos":76000,"report_aggregation_nanos":0,"report_aggregation_cpu_nanos":0,"aggregate_decode_nanos":0,"aggregate_decode_cpu_nanos":0,"server_round_nanos":929275969347,"light_round_cpu_nanos":18859000,"heavy_round_cpu_nanos":3065718906000,"request_response_nanos":929253095452,"correction_nanos":929271093382}]}
+	Command being timed: "/home/nicholas/heli/target/release/dropout-two-vm-bench light --connect 10.128.0.3:9000 --clients 10000 --capacity 128 --prove-iterations 2 --verify-iterations 10 --measurements 1 --bitwidth 1 --dropouts 128"
+	User time (seconds): 601.86
+	System time (seconds): 6.14
+	Percent of CPU this job got: 54%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:44.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10906032
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 51
+	Minor (reclaiming a frame) page faults: 3027182
+	Voluntary context switches: 9648
+	Involuntary context switches: 2877
+	Swaps: 0
+	File system inputs: 6272
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

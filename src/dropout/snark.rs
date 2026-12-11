@@ -1061,7 +1061,11 @@ mod tests {
             (10_000, 16),
         ] {
             let circuit = SubsetCircuit::blank(CircuitConfig {
-                modulus_squared: Integer::from(121),
+                modulus_squared: if clients == 10_000 {
+                    (Integer::from(1) << 4096) - 159
+                } else {
+                    Integer::from(121)
+                },
                 num_clients: clients,
                 threshold: 0,
                 max_dropouts: capacity,

@@ -1,0 +1,18 @@
+[2m2026-11-30T06:05:02.155810Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded config: ExperimentConfig { num_clients: 1000000, threshold: 1000000, dropouts: 0, length: 1, prover: Binary, aggregator_addr: "10.128.0.6:9000", decryptor_addr: "10.128.0.5:9001", db_path: "/tmp/heli-baseline-setup-05/server.db", max_pending_batches: 100, reports_per_chunk: 10000 }
+[2m2026-11-30T06:05:02.157015Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Cleared database
+[2m2026-11-30T06:05:02.157690Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m === Simulated Setup (no attestation) ===
+[2m2026-11-30T06:05:02.157701Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Setting up 1000000 clients...
+[2m2026-11-30T06:05:02.518654Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded 0 clients from DB, creating 1000000 via sim-setup
+[2m2026-11-30T06:05:02.520358Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Triggered simulated setup on decryptor
+[2m2026-11-30T06:05:04.055694Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 100000/1000000 simulated clients
+[2m2026-11-30T06:05:05.939875Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 200000/1000000 simulated clients
+[2m2026-11-30T06:05:08.037057Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 300000/1000000 simulated clients
+[2m2026-11-30T06:05:10.083372Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 400000/1000000 simulated clients
+[2m2026-11-30T06:05:12.042208Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 500000/1000000 simulated clients
+[2m2026-11-30T06:05:13.968794Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 600000/1000000 simulated clients
+[2m2026-11-30T06:05:15.946713Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 700000/1000000 simulated clients
+[2m2026-11-30T06:05:17.632325Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 800000/1000000 simulated clients
+[2m2026-11-30T06:05:18.510742Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 900000/1000000 simulated clients
+[2m2026-11-30T06:05:19.279909Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 1000000/1000000 simulated clients
+[2m2026-11-30T06:05:19.282225Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 1000000 simulated clients (parallel, single flush)
+[2m2026-11-30T06:05:19.282238Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Sim-setup complete: 1000000 clients in 17.12453443s

@@ -1,0 +1,232 @@
+{
+  "clients": 1000,
+  "capacity": 100,
+  "threshold": 900,
+  "measurements": 1,
+  "bitwidth": 1,
+  "server_work": true,
+  "setup_only": false,
+  "paillier_bits": 2048,
+  "proving_key_bytes": 703748784,
+  "light_setup_nanos": 143945183871,
+  "light_setup_cpu_nanos": 447280861000,
+  "paillier_keygen_nanos": 107693854,
+  "snark_setup_nanos": 143836589369,
+  "encryption_nanos": 2081371834,
+  "merkle_nanos": 324162165,
+  "registration_nanos": 2405533999,
+  "registration_cpu_nanos": 8631029000,
+  "heavy_setup_nanos": 330990149,
+  "heavy_setup_cpu_nanos": 322486000,
+  "light_storage_bytes": 1705,
+  "heavy_storage_bytes": 704269048,
+  "setup_wire_bytes": 704269120,
+  "setup_extension_bytes": 704269072,
+  "done_wire_bytes": 12,
+  "total_wire_bytes": 704272022,
+  "total_extension_communication_bytes": 704271656,
+  "setup_round_trip_nanos": 3365967948,
+  "cases": [
+    {
+      "dropouts": 100,
+      "measurements": 1,
+      "bitwidth": 1,
+      "proof_bytes": 192,
+      "aggregate_ciphertext_bytes": 520,
+      "original_recovery_nanos": 2888,
+      "original_light_nanos": 82777,
+      "original_light_cpu_nanos": 84000,
+      "original_request_bytes_estimate": 333,
+      "heavy_prove_nanos": [
+        776916103841
+      ],
+      "heavy_prove_cpu_nanos": [
+        2569096827000
+      ],
+      "aggregation_nanos": [
+        4623561
+      ],
+      "snark_prove_nanos": [
+        776431876883
+      ],
+      "light_verify_nanos": [
+        18195984,
+        10152886,
+        10047968,
+        10081454,
+        10073666,
+        10062732,
+        10017860,
+        10057100,
+        10021416,
+        10040145
+      ],
+      "light_verify_cpu_nanos": [
+        17341000,
+        10154000,
+        10050000,
+        10082000,
+        10074000,
+        10064000,
+        10019000,
+        10058000,
+        10022000,
+        10040000
+      ],
+      "snark_verify_nanos": [
+        13015237,
+        5983218,
+        5861823,
+        5900950,
+        5881289,
+        5900341,
+        5880138,
+        5892463,
+        5864974,
+        5890648
+      ],
+      "decryption_nanos": [
+        5173158,
+        4165393,
+        4184106,
+        4179101,
+        4190540,
+        4160742,
+        4136434,
+        4163234,
+        4155183,
+        4148172
+      ],
+      "request_bytes": 41,
+      "response_bytes": 804,
+      "mask_wire_bytes": 52,
+      "completion_wire_bytes": 52,
+      "protocol_request_bytes": 748,
+      "protocol_response_bytes": 48,
+      "mask_nanos": 71471,
+      "mask_cpu_nanos": 73000,
+      "report_aggregation_nanos": 6778956,
+      "report_aggregation_cpu_nanos": 6786000,
+      "aggregate_decode_nanos": 8331132,
+      "aggregate_decode_cpu_nanos": 7498000,
+      "server_round_nanos": 776955605233,
+      "light_round_cpu_nanos": 17679000,
+      "heavy_round_cpu_nanos": 2569114689000,
+      "request_response_nanos": 776916008971,
+      "correction_nanos": 776934222110
+    },
+    {
+      "dropouts": 100,
+      "measurements": 32,
+      "bitwidth": 1,
+      "proof_bytes": 192,
+      "aggregate_ciphertext_bytes": 520,
+      "original_recovery_nanos": 2301,
+      "original_light_nanos": 967752,
+      "original_light_cpu_nanos": 3306000,
+      "original_request_bytes_estimate": 333,
+      "heavy_prove_nanos": [
+        34548947375
+      ],
+      "heavy_prove_cpu_nanos": [
+        199220148000
+      ],
+      "aggregation_nanos": [
+        347480
+      ],
+      "snark_prove_nanos": [
+        33108754308
+      ],
+      "light_verify_nanos": [
+        10178609,
+        10129748,
+        10039547,
+        10033567,
+        10029443,
+        10089728,
+        10048149,
+        10031538,
+        10018363,
+        10043093
+      ],
+      "light_verify_cpu_nanos": [
+        10182000,
+        10131000,
+        10040000,
+        10034000,
+        10030000,
+        10092000,
+        10049000,
+        10033000,
+        10019000,
+        10044000
+      ],
+      "snark_verify_nanos": [
+        5984473,
+        5957793,
+        5872621,
+        5867542,
+        5857397,
+        5932291,
+        5887476,
+        5883109,
+        5853431,
+        5865431
+      ],
+      "decryption_nanos": [
+        4190008,
+        4167708,
+        4165318,
+        4164775,
+        4170693,
+        4155839,
+        4159283,
+        4147287,
+        4163859,
+        4176267
+      ],
+      "request_bytes": 41,
+      "response_bytes": 804,
+      "mask_wire_bytes": 1044,
+      "completion_wire_bytes": 52,
+      "protocol_request_bytes": 748,
+      "protocol_response_bytes": 1040,
+      "mask_nanos": 1043063,
+      "mask_cpu_nanos": 3448000,
+      "report_aggregation_nanos": 9041716,
+      "report_aggregation_cpu_nanos": 9050000,
+      "aggregate_decode_nanos": 17736258,
+      "aggregate_decode_cpu_nanos": 17739000,
+      "server_round_nanos": 34592513706,
+      "light_round_cpu_nanos": 14678000,
+      "heavy_round_cpu_nanos": 199250657000,
+      "request_response_nanos": 34549894644,
+      "correction_nanos": 34560083925
+    }
+  ],
+  "heavy_host": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.80GHz",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "light_host": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.80GHz",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "source_revision": "2454ae2a47b407a67c1274bdf87b55527a89bb81",
+  "source_dirty": true,
+  "project": "cs152-team13",
+  "zone": "us-central1-a",
+  "heavy_machine": "n2-highmem-8",
+  "light_machine": "n2-highmem-4",
+  "heavy_peak_rss_kib": 10064772,
+  "light_peak_rss_kib": 8291192,
+  "heavy_total_cpu_core_ms": 2771530.0,
+  "light_total_cpu_core_ms": 457570.0,
+  "heavy_total_cpu_core_s": 2771.53,
+  "heavy_total_wall_s": 966.19,
+  "light_total_wall_s": 962.0,
+  "heavy_peak_prover_memory_mb": 10306.326528,
+  "heavy_additional_storage_mb": 704.269048,
+  "light_additional_storage_mb": 0.001705,
+  "additional_setup_s": 146.681708019
+}
