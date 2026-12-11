@@ -7,7 +7,7 @@ replaced by later graph revisions.
 
 | Directory | Contents |
 | --- | --- |
-| `baseline/target-2026-11-29/` | Archived original Heli GCP baseline, source revision `119e970`; copied from the sibling `heli` checkout so the comparison plots can be regenerated from this repository. |
+| `baseline/` | Full archived original Heli GCP result tree from the sibling `heli` checkout: `clients/`, `dropout/`, `matched/`, `round/`, and `target-2026-11-29/`. The target baseline used by the comparison plots has source revision `119e970`. |
 | `experiments/` | Earlier Heli dropout extension experiments and their original summaries. |
 | `improved-groth16-gcp-2026-11-29/` | Improved circuit capacity 16–128 GCP results. |
 | `evaluation-3h-2026-11-29/` | Improved circuit three-hour GCP evaluation, including capacity 256 and 368 results. |

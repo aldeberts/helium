@@ -1,0 +1,9 @@
+[2m2026-11-29T22:34:39.384099Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded config: ExperimentConfig { num_clients: 10000, threshold: 10000, dropouts: 0, length: 1, prover: Binary, aggregator_addr: "10.128.0.6:9000", decryptor_addr: "10.128.0.5:9001", db_path: "/tmp/heli-baseline-matched-07/server.db", max_pending_batches: 100, reports_per_chunk: 10000 }
+[2m2026-11-29T22:34:39.385346Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Cleared database
+[2m2026-11-29T22:34:39.385880Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m === Simulated Setup (no attestation) ===
+[2m2026-11-29T22:34:39.385890Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Setting up 10000 clients...
+[2m2026-11-29T22:34:39.389988Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded 0 clients from DB, creating 10000 via sim-setup
+[2m2026-11-29T22:34:39.391385Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Triggered simulated setup on decryptor
+[2m2026-11-29T22:34:39.488336Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 10000/10000 simulated clients
+[2m2026-11-29T22:34:39.494284Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Created 10000 simulated clients (parallel, single flush)
+[2m2026-11-29T22:34:39.494398Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Sim-setup complete: 10000 clients in 108.504428ms

@@ -1,0 +1,11 @@
+[2m2026-11-29T21:54:50.579138Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Decryptor listening on 10.128.0.5:9001
+[2m2026-11-29T21:54:58.343276Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Saved secret key to database (simulated setup)
+[2m2026-11-29T21:54:58.488438Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Simulated setup: aggregator notified
+[2m2026-11-29T21:54:58.488467Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Setup complete: 10000 clients in 148.506672ms
+[2m2026-11-29T21:54:58.488471Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Sent 24B, Recv 24B
+[2m2026-11-29T21:55:06.536575Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Decrypt mask for context 65537: 9984 online clients
+	Dropout key: 3.053µs
+	Mask computation: 513.453µs
+	Total: 669.097µs
+[2m2026-11-29T21:55:06.536642Z[0m [32m INFO[0m [2mheli::system::decryptor[0m[2m:[0m Sent 48B, Recv 81B
+[2m2026-11-29T21:55:21.217489Z[0m [31mERROR[0m [2mheli::system::decryptor[0m[2m:[0m Aggregator connection error: early eof

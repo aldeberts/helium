@@ -1,0 +1,241 @@
+[
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 100,
+    "dropouts": 0,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "bitwidth/step-01",
+      "dropout/step-01",
+      "measurements/step-01"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 100,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "clients/step-01",
+      "end-to-end/step-01"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 100,
+    "dropouts": 10,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "clients/step-02"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 100,
+    "dropouts": 1,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "end-to-end/step-02"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 1000,
+    "dropouts": 100,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "clients/step-03"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 1000,
+    "dropouts": 100,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "end-to-end/step-03"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 0,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-dropout-c16"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-bitwidth/b1",
+      "scaled-dropout-c16",
+      "scaled-measurements/m1"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 10,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-dropout-c16"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 16,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-dropout-c16"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 2,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-bitwidth/b2"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 4,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-bitwidth/b4"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 8,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-bitwidth/b8"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 1,
+    "bitwidth": 16,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-bitwidth/b16"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 8,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-measurements/m8"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 32,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-measurements/m32"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 128,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-measurements/m128"
+    ]
+  },
+  {
+    "phase": "matched",
+    "label": "online",
+    "clients": 10000,
+    "dropouts": 1,
+    "measurements": 512,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "scaled-measurements/m512"
+    ]
+  }
+]

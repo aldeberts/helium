@@ -1,0 +1,4 @@
+[2m2026-11-29T21:44:24.943690Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded config: ExperimentConfig { num_clients: 1000, threshold: 900, dropouts: 100, length: 32, prover: Binary, aggregator_addr: "10.128.0.6:9000", decryptor_addr: "10.128.0.5:9001", db_path: "/tmp/heli-baseline-matched-06/server.db", max_pending_batches: 100, reports_per_chunk: 10000 }
+[2m2026-11-29T21:44:24.958060Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Sim-generate: generating 1000 reports (1000 clients, 100 dropouts)
+[2m2026-11-29T21:44:27.602347Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Generated 1000/1000 reports
+[2m2026-11-29T21:44:27.603935Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Sim-generate complete: 1000 reports in 2.64585267s (aggregate will send 900 reports, duplicated from 1000 unique)

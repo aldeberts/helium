@@ -1,0 +1,16 @@
+{
+  "case": {
+    "phase": "matched",
+    "label": "online",
+    "clients": 1000,
+    "dropouts": 100,
+    "measurements": 1,
+    "bitwidth": 1,
+    "setup_only": false,
+    "supported": true,
+    "sources": [
+      "clients/step-03"
+    ]
+  },
+  "vm_wall_s": 163.07152054226026
+}

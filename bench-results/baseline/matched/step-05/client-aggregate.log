@@ -1,0 +1,10 @@
+[2m2026-11-29T21:41:45.100756Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded config: ExperimentConfig { num_clients: 1000, threshold: 900, dropouts: 100, length: 1, prover: Binary, aggregator_addr: "10.128.0.6:9000", decryptor_addr: "10.128.0.5:9001", db_path: "/tmp/heli-baseline-matched-05/server.db", max_pending_batches: 100, reports_per_chunk: 10000 }
+[2m2026-11-29T21:41:45.110162Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m === Aggregate (submit + process) ===
+[2m2026-11-29T21:41:45.110219Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Streaming 900 reports in 1 batches (batch size: 1024, simulated: true)
+[2m2026-11-29T21:41:45.113603Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loaded 900 unique reports, duplicating to 900
+[2m2026-11-29T21:41:45.115098Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Loader finished: 900 reports loaded, 1 batches sent
+[2m2026-11-29T21:41:45.115112Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m All batches sent, waiting for aggregation result...
+[2m2026-11-29T21:41:45.226749Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Aggregation result: [417]
+[2m2026-11-29T21:41:45.226768Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Aggregate complete: 900 reports in 116.215766ms (7744.22 reports/sec)
+[2m2026-11-29T21:41:45.226773Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Sent 364051B, Recv 24B
+[2m2026-11-29T21:41:45.226775Z[0m [32m INFO[0m [2mexp_client[0m[2m:[0m Throughput: 0.03 Gbit/s
