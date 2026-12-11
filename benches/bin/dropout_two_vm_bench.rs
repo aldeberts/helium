@@ -142,6 +142,13 @@ struct CaseResult {
     correction_nanos: u64,
 }
 
+/// Heli's original key recovery at one dropout count, with no proof involved.
+#[derive(Serialize)]
+struct RecoverySample {
+    dropouts: usize,
+    nanos: Vec<u64>,
+}
+
 #[derive(Serialize)]
 struct RunResult {
     clients: usize,
@@ -171,6 +178,7 @@ struct RunResult {
     total_wire_bytes: usize,
     total_extension_communication_bytes: u64,
     setup_round_trip_nanos: u64,
+    original_recovery_sweep: Vec<RecoverySample>,
     cases: Vec<CaseResult>,
 }
 
@@ -212,6 +220,31 @@ fn measured<T>(f: impl FnOnce() -> Result<T>) -> Result<(T, u64, u64)> {
     let wall_nanos = u64::try_from(start.elapsed().as_nanos())?;
     let cpu_nanos = process_cpu_nanos()? - cpu_start;
     Ok((result, wall_nanos, cpu_nanos))
+}
+
+/// Dropout counts at which Heli's original recovery is timed. They exceed any
+/// provable circuit capacity: recovery needs no proof, and the light server's
+/// break-even against a constant-size proof lies out here.
+const RECOVERY_SWEEP_DROPOUTS: [usize; 4] = [1_000, 10_000, 100_000, 1_000_000];
+const RECOVERY_SWEEP_SAMPLES: usize = 5;
+
+/// Times Heli's PRF batch evaluation, the light server's whole per-dropout
+/// cost in the original protocol. The indices need not be registered clients:
+/// an evaluation costs the same for any index.
+fn original_recovery_sweep(prf: &ScalarPRF) -> Result<Vec<RecoverySample>> {
+    RECOVERY_SWEEP_DROPOUTS
+        .iter()
+        .map(|&dropouts| {
+            let indices = (0..dropouts).collect::<Vec<_>>();
+            let nanos = (0..RECOVERY_SWEEP_SAMPLES)
+                .map(|_| {
+                    measured(|| Ok(black_box(prf.batch_evaluate(black_box(&indices)))))
+                        .map(|(_, wall_nanos, _)| wall_nanos)
+                })
+                .collect::<Result<Vec<_>>>()?;
+            Ok(RecoverySample { dropouts, nanos })
+        })
+        .collect()
 }
 
 fn print_times(label: &str, samples: &[u64]) {
@@ -505,6 +538,14 @@ fn run_light(
         "Additional serialized state: light {light_storage_bytes} bytes, heavy {heavy_storage_bytes} bytes"
     );
     println!("Stage durations exclude network; correction elapsed includes it. No client work.\n");
+    let original_recovery_sweep = original_recovery_sweep(&original_prf)?;
+    for sample in &original_recovery_sweep {
+        print_times(
+            &format!("Original recovery, d={}", sample.dropouts),
+            &sample.nanos,
+        );
+    }
+    println!();
     let mut cases = Vec::with_capacity(counts.len());
     let mut total_wire_bytes = setup_wire_bytes;
     let mut total_extension_communication_bytes = setup_extension_bytes;
@@ -686,6 +727,7 @@ fn run_light(
             total_wire_bytes,
             total_extension_communication_bytes,
             setup_round_trip_nanos,
+            original_recovery_sweep,
             cases,
         })?
     );

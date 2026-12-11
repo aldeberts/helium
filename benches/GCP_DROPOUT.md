@@ -34,6 +34,23 @@ For `measurements`, `bitwidth`, and `end-to-end`, `--server-work` enables a serv
 
 Run `prepare` again after changing the benchmark source before executing a sweep. Planning does not require preparation.
 
+### Final-report runs
+
+`benches/paper_runs.py` lists the runs behind the final report's figures, none above the 256-slot circuit that the heavy VM has proved. `plan` and `summarize` perform no cloud action. `run` executes one run at a time through `gcp_dropout.run_benchmark`, saves each under `bench-results/paper/NAME`, skips runs that already have results, and stops both VMs after every run. The default advances only through step 1, a 100-client pilot.
+
+```bash
+python3 benches/paper_runs.py plan
+python3 benches/gcp_dropout.py prepare          # after any change to the benchmark source
+python3 benches/paper_runs.py run                    # pilot only
+python3 benches/paper_runs.py run --through-step 8   # capacity sweep, client sweep, dropout sweep
+python3 benches/paper_runs.py run --through-step 11  # plus setup-only runs up to 100,000 clients
+python3 benches/paper_runs.py summarize --plots
+```
+
+Each proving run generates 3 proofs and 20 verifications per dropout count. A run measures all of its dropout counts against one setup, so `dropout-256` generates the 256-slot parameters once for its five counts. Pass `--measurements` and `--server-work` to match the settings of an earlier run you want to compare against. `run` stops when cumulative VM wall time reaches `--max-vm-seconds` (10,800) or a run's peak prover memory exceeds `--max-peak-prover-mb` (48,000); each run's light process has a `--max-case-seconds` (3,600) timeout.
+
+`summarize` writes `cases.csv`, `capacity.csv`, `setup.csv`, and `break_even.csv` under `bench-results/paper/summary`, and with `--plots` (which needs matplotlib) `capacity.pdf` and `break_even.pdf`. Its medians drop the first sample of each process, which includes decoding the proving or verifying key. The break-even divides Helium's median verification plus decryption time by Heli's per-dropout recovery time. The light process now times that recovery at 1,000 to 1,000,000 dropouts in every run (`original_recovery_sweep` in `result.json`), since a single recovery of at most 256 keys is too short to time reliably. The constraint counts in `paper_runs.py` are those of the 10,000-client circuit; rerun `cargo test --release --lib profile_constraint_categories -- --nocapture` if the circuit changes.
+
 Run these commands from the repository root. `create` provisions and then stops the VMs. `prepare` starts them, copies the current working tree, installs Rust and build dependencies, compiles the benchmark, and stops them. Only `run` executes a benchmark; it saves raw logs, `result.json`, and `cases.csv` locally and stops both VMs even if a command fails.
 
 ```bash
