@@ -79,10 +79,11 @@ def main():
                          "figure.facecolor": "white", "axes.facecolor": "white"})
     fig, ax = plt.subplots(figsize=(9.5, 3.9 if args.plain else 5.2))
     ax.plot(heli_x, heli_ms, color=BLUE, marker="o", markersize=6, linewidth=2,
-            label="Original Heli; median and range")
+            label="Heli" if args.plain else "Original Heli; median and range")
     ax.fill_between(heli_x, low, high, color=BLUE, alpha=0.14, linewidth=0)
     ax.plot(helium_x, [HELIUM_MS[x] for x in helium_x], color=ORANGE, marker="o",
-            linewidth=2, label="Improved SNARK, warm; one proof sample")
+            linewidth=2,
+            label="Helium" if args.plain else "Improved SNARK, warm; one proof sample")
     x_high = 2.5e6
     ax.plot([LARGEST_PROVED, x_high], [HELIUM_MS[LARGEST_PROVED]] * 2, color=ORANGE,
             linewidth=2, linestyle="--")
