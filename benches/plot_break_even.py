@@ -49,6 +49,8 @@ def main():
                         default=ROOT / "bench-results/paper/summary/break_even_figure")
     parser.add_argument("--number", type=int,
                         help="number to put before the title, as in the nine-graph set")
+    parser.add_argument("--plain", action="store_true",
+                        help="leave out the title and footnote, for a figure with a LaTeX caption")
     args = parser.parse_args()
 
     import textwrap
@@ -75,7 +77,7 @@ def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
                          "axes.labelcolor": "#263543", "text.color": "#263543",
                          "figure.facecolor": "white", "axes.facecolor": "white"})
-    fig, ax = plt.subplots(figsize=(9.5, 5.2))
+    fig, ax = plt.subplots(figsize=(9.5, 3.9 if args.plain else 5.2))
     ax.plot(heli_x, heli_ms, color=BLUE, marker="o", markersize=6, linewidth=2,
             label="Original Heli; median and range")
     ax.fill_between(heli_x, low, high, color=BLUE, alpha=0.14, linewidth=0)
@@ -96,12 +98,16 @@ def main():
             f"plus decryption, measured up to {LARGEST_PROVED} dropouts (largest circuit proved); "
             f"dashed continues its fixed cost. The lines meet near {round(break_even, -4):,.0f} "
             "dropouts.")
-    prefix = f"{args.number}. " if args.number else ""
-    fig.suptitle(f"{prefix}Light-server time versus dropouts", x=0.08, ha="left",
-                 fontsize=15, fontweight="bold")
-    fig.text(0.08, 0.02, textwrap.fill(note, width=100), va="bottom",
-             color="#45515c", fontsize=8.5)
-    fig.tight_layout(rect=(0.05, 0.16, 0.99, 0.90))
+    if args.plain:
+        fig.tight_layout()
+        args.output = args.output.with_name(args.output.name + "_plain")
+    else:
+        prefix = f"{args.number}. " if args.number else ""
+        fig.suptitle(f"{prefix}Light-server time versus dropouts", x=0.08, ha="left",
+                     fontsize=15, fontweight="bold")
+        fig.text(0.08, 0.02, textwrap.fill(note, width=100), va="bottom",
+                 color="#45515c", fontsize=8.5)
+        fig.tight_layout(rect=(0.05, 0.16, 0.99, 0.90))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output.with_suffix(".png"), dpi=190, bbox_inches="tight")
