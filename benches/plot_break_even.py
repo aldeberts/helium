@@ -47,7 +47,8 @@ def main():
                         default=ROOT / "bench-results/paper/pilot/result.json")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "bench-results/paper/summary/break_even_figure")
-    parser.add_argument("--number", type=int, default=10)
+    parser.add_argument("--number", type=int,
+                        help="number to put before the title, as in the nine-graph set")
     args = parser.parse_args()
 
     import textwrap
@@ -95,7 +96,8 @@ def main():
             f"plus decryption, measured up to {LARGEST_PROVED} dropouts (largest circuit proved); "
             f"dashed continues its fixed cost. The lines meet near {round(break_even, -4):,.0f} "
             "dropouts.")
-    fig.suptitle(f"{args.number}. Light-server time versus dropouts", x=0.08, ha="left",
+    prefix = f"{args.number}. " if args.number else ""
+    fig.suptitle(f"{prefix}Light-server time versus dropouts", x=0.08, ha="left",
                  fontsize=15, fontweight="bold")
     fig.text(0.08, 0.02, textwrap.fill(note, width=100), va="bottom",
              color="#45515c", fontsize=8.5)
