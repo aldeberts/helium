@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Plot where Helium's light-server time would cross Heli's key recovery.
 
-Heli's points are the medians of the five key-recovery samples per dropout
-count in a saved paper run (`original_recovery_sweep` in result.json). Helium's
+Heli's points are the medians of the key-recovery samples per dropout count
+(first of five dropped as warm-up) in a saved paper run (`original_recovery_sweep` in result.json). Helium's
 points are the median verify-plus-decrypt times of the saved capacity-256 and
 capacity-368 runs. The dashed segment continues Helium's fixed cost past the
 largest circuit that was proved; it is not a measurement.
@@ -60,9 +60,12 @@ def main():
     result = json.loads(args.result.read_text())
     sweep = sorted(result["original_recovery_sweep"], key=lambda s: s["dropouts"])
     heli_x = [s["dropouts"] for s in sweep]
-    heli_ms = [statistics.median(s["nanos"]) / 1e6 for s in sweep]
-    low = [min(s["nanos"]) / 1e6 for s in sweep]
-    high = [max(s["nanos"]) / 1e6 for s in sweep]
+    # The first sample at each count is warm-up and is dropped, as the summary
+    # in paper_runs.py does for verification times.
+    warm = [s["nanos"][1:] for s in sweep]
+    heli_ms = [statistics.median(n) / 1e6 for n in warm]
+    low = [min(n) / 1e6 for n in warm]
+    high = [max(n) / 1e6 for n in warm]
     ns_per_dropout = heli_ms[-1] * 1e6 / heli_x[-1]
     helium_x = sorted(HELIUM_MS)
     helium_ms = statistics.median(HELIUM_MS.values())
@@ -87,7 +90,8 @@ def main():
     ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))
     ax.minorticks_off()
 
-    note = (f"Original is PRF key recovery only, five samples per count. Improved is verification "
+    note = (f"Original is PRF key recovery only: five samples per count, first dropped as warm-up. "
+            f"Improved is verification "
             f"plus decryption, measured up to {LARGEST_PROVED} dropouts (largest circuit proved); "
             f"dashed continues its fixed cost. The lines meet near {round(break_even, -4):,.0f} "
             "dropouts.")
